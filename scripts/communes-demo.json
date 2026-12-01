@@ -1,0 +1,263 @@
+{
+  "Paris": {
+    "nom": "Paris",
+    "insee": "75056",
+    "code_postal": "75001",
+    "departement": "Paris",
+    "region": "Île-de-France",
+    "lat": 48.8589,
+    "lng": 2.347
+  },
+  "Lyon": {
+    "nom": "Lyon",
+    "insee": "69123",
+    "code_postal": "69001",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.758,
+    "lng": 4.8351
+  },
+  "Villeurbanne": {
+    "nom": "Villeurbanne",
+    "insee": "69266",
+    "code_postal": "69100",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.7719,
+    "lng": 4.8898
+  },
+  "Vénissieux": {
+    "nom": "Vénissieux",
+    "insee": "69259",
+    "code_postal": "69200",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.7012,
+    "lng": 4.8805
+  },
+  "Bron": {
+    "nom": "Bron",
+    "insee": "69029",
+    "code_postal": "69500",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.7355,
+    "lng": 4.9116
+  },
+  "Caluire-et-Cuire": {
+    "nom": "Caluire-et-Cuire",
+    "insee": "69034",
+    "code_postal": "69300",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.7986,
+    "lng": 4.8494
+  },
+  "Écully": {
+    "nom": "Écully",
+    "insee": "69081",
+    "code_postal": "69130",
+    "departement": "Rhône",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.7822,
+    "lng": 4.7737
+  },
+  "Montpellier": {
+    "nom": "Montpellier",
+    "insee": "34172",
+    "code_postal": "34000",
+    "departement": "Hérault",
+    "region": "Occitanie",
+    "lat": 43.61,
+    "lng": 3.8742
+  },
+  "Castelnau-le-Lez": {
+    "nom": "Castelnau-le-Lez",
+    "insee": "34057",
+    "code_postal": "34170",
+    "departement": "Hérault",
+    "region": "Occitanie",
+    "lat": 43.6372,
+    "lng": 3.9113
+  },
+  "Toulouse": {
+    "nom": "Toulouse",
+    "insee": "31555",
+    "code_postal": "31000",
+    "departement": "Haute-Garonne",
+    "region": "Occitanie",
+    "lat": 43.6007,
+    "lng": 1.4328
+  },
+  "Blagnac": {
+    "nom": "Blagnac",
+    "insee": "31069",
+    "code_postal": "31700",
+    "departement": "Haute-Garonne",
+    "region": "Occitanie",
+    "lat": 43.641,
+    "lng": 1.377
+  },
+  "Montreuil": {
+    "nom": "Montreuil",
+    "insee": "93048",
+    "code_postal": "93100",
+    "departement": "Seine-Saint-Denis",
+    "region": "Île-de-France",
+    "lat": 48.8637,
+    "lng": 2.4491
+  },
+  "Saint-Denis": {
+    "nom": "Saint-Denis",
+    "insee": "93066",
+    "code_postal": "93200",
+    "departement": "Seine-Saint-Denis",
+    "region": "Île-de-France",
+    "lat": 48.9378,
+    "lng": 2.3657
+  },
+  "Boulogne-Billancourt": {
+    "nom": "Boulogne-Billancourt",
+    "insee": "92012",
+    "code_postal": "92100",
+    "departement": "Hauts-de-Seine",
+    "region": "Île-de-France",
+    "lat": 48.8375,
+    "lng": 2.2429
+  },
+  "Nanterre": {
+    "nom": "Nanterre",
+    "insee": "92050",
+    "code_postal": "92000",
+    "departement": "Hauts-de-Seine",
+    "region": "Île-de-France",
+    "lat": 48.8974,
+    "lng": 2.2018
+  },
+  "Issy-les-Moulineaux": {
+    "nom": "Issy-les-Moulineaux",
+    "insee": "92040",
+    "code_postal": "92130",
+    "departement": "Hauts-de-Seine",
+    "region": "Île-de-France",
+    "lat": 48.824,
+    "lng": 2.2628
+  },
+  "Vincennes": {
+    "nom": "Vincennes",
+    "insee": "94080",
+    "code_postal": "94300",
+    "departement": "Val-de-Marne",
+    "region": "Île-de-France",
+    "lat": 48.8471,
+    "lng": 2.4383
+  },
+  "Créteil": {
+    "nom": "Créteil",
+    "insee": "94028",
+    "code_postal": "94000",
+    "departement": "Val-de-Marne",
+    "region": "Île-de-France",
+    "lat": 48.7845,
+    "lng": 2.4523
+  },
+  "Versailles": {
+    "nom": "Versailles",
+    "insee": "78646",
+    "code_postal": "78000",
+    "departement": "Yvelines",
+    "region": "Île-de-France",
+    "lat": 48.8039,
+    "lng": 2.1191
+  },
+  "Massy": {
+    "nom": "Massy",
+    "insee": "91377",
+    "code_postal": "91300",
+    "departement": "Essonne",
+    "region": "Île-de-France",
+    "lat": 48.7263,
+    "lng": 2.2696
+  },
+  "Grenoble": {
+    "nom": "Grenoble",
+    "insee": "38185",
+    "code_postal": "38000",
+    "departement": "Isère",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.1842,
+    "lng": 5.7155
+  },
+  "Saint-Étienne": {
+    "nom": "Saint-Étienne",
+    "insee": "42218",
+    "code_postal": "42000",
+    "departement": "Loire",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.4241,
+    "lng": 4.3665
+  },
+  "Annecy": {
+    "nom": "Annecy",
+    "insee": "74010",
+    "code_postal": "74000",
+    "departement": "Haute-Savoie",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.9024,
+    "lng": 6.1264
+  },
+  "Clermont-Ferrand": {
+    "nom": "Clermont-Ferrand",
+    "insee": "63113",
+    "code_postal": "63000",
+    "departement": "Puy-de-Dôme",
+    "region": "Auvergne-Rhône-Alpes",
+    "lat": 45.787,
+    "lng": 3.1127
+  },
+  "Marseille": {
+    "nom": "Marseille",
+    "insee": "13055",
+    "code_postal": "13001",
+    "departement": "Bouches-du-Rhône",
+    "region": "Provence-Alpes-Côte d'Azur",
+    "lat": 43.2803,
+    "lng": 5.3806
+  },
+  "Nantes": {
+    "nom": "Nantes",
+    "insee": "44109",
+    "code_postal": "44000",
+    "departement": "Loire-Atlantique",
+    "region": "Pays de la Loire",
+    "lat": 47.2382,
+    "lng": -1.5603
+  },
+  "Bordeaux": {
+    "nom": "Bordeaux",
+    "insee": "33063",
+    "code_postal": "33000",
+    "departement": "Gironde",
+    "region": "Nouvelle-Aquitaine",
+    "lat": 44.8624,
+    "lng": -0.5848
+  },
+  "Lille": {
+    "nom": "Lille",
+    "insee": "59350",
+    "code_postal": "59000",
+    "departement": "Nord",
+    "region": "Hauts-de-France",
+    "lat": 50.6311,
+    "lng": 3.0468
+  },
+  "Rennes": {
+    "nom": "Rennes",
+    "insee": "35238",
+    "code_postal": "35000",
+    "departement": "Ille-et-Vilaine",
+    "region": "Bretagne",
+    "lat": 48.1159,
+    "lng": -1.6884
+  }
+}

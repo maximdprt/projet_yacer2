@@ -1,0 +1,34 @@
+// Configuration du projet Supabase distant (kihyhsfmzwljntjnfrhh, région UE).
+// « npx supabase config push » n'envoie QUE les propriétés écrites ici : les autres réglages du projet
+// ne sont pas touchés. Les secrets sont lus dans l'environnement (env(...)), jamais écrits ici.
+// Usage : set -a; . ./.env.local; set +a; npx supabase@latest config push --yes
+{
+  "project_id": "sezam",
+  "auth": {
+    "site_url": "https://sezam-reseau.vercel.app",
+    "additional_redirect_urls": [
+      "http://localhost:3000/**",
+      "https://sezam-reseau.vercel.app/**",
+      "https://porte-iota.vercel.app/**",
+      "https://*-maxims-projects-12cd10bc.vercel.app/**"
+    ],
+    // Inscriptions fermées tant que l'app est en démo (entrée directe, proxy.ts).
+    // Pour ouvrir la connexion : passer à true ET mettre NEXT_PUBLIC_CONNEXION_ACTIVE=1 (README).
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "rate_limit": {
+      // Les connexions de la démo partent toutes des serveurs de Vercel.
+      "sign_in_sign_ups": 300
+    },
+    "email": {
+      "enabled": true,
+      // V1 : pas de confirmation par e-mail (à activer avec la connexion si on le souhaite).
+      "enable_confirmations": false,
+      "double_confirm_changes": true,
+      "secure_password_change": true
+      // Envoi des e-mails d'authentification : le SMTP déjà configuré sur le projet (Resend) est conservé ;
+      // il n'est pas décrit ici pour ne pas l'écraser.
+    }
+  }
+}

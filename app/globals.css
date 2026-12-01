@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design system de Sezam (cadrage, section 4).
+ * Noir et blanc, une seule couleur d'accent orange déclarée UNE fois dans --accent.
+ * Le texte posé sur l'orange est toujours noir (--accent-foreground).
+ * Pas de mode sombre en V1 (sauf la vue plein écran, noire par nature).
+ */
+:root {
+  --accent: #ff5a1f;              /* ← le seul orange de l'app : à changer ici pour changer partout */
+  --accent-foreground: #0a0a0a;
+
+  --noir: #0a0a0a;
+  --gris-50: #fafafa;
+  --gris-100: #f4f4f5;
+  --gris-200: #e4e4e7;
+  --gris-400: #a1a1aa;
+  --gris-500: #71717a;
+  --gris-600: #52525b;
+
+  /* Jetons attendus par les composants shadcn/ui */
+  --background: #fafafa;
+  --foreground: var(--noir);
+  --card: #ffffff;
+  --card-foreground: var(--noir);
+  --popover: #ffffff;
+  --popover-foreground: var(--noir);
+  --primary: var(--noir);
+  --primary-foreground: #ffffff;
+  --secondary: var(--gris-100);
+  --secondary-foreground: var(--noir);
+  --muted: var(--gris-100);
+  --muted-foreground: var(--gris-500);
+  --destructive: #dc2626;
+  --border: var(--gris-200);
+  --input: var(--gris-200);
+  --ring: var(--noir);
+  --radius: 0.875rem;             /* 14 px : coins des cartes */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Palette nommée (classes bg-noir, text-gris-500…) */
+  --color-noir: var(--noir);
+  --color-gris-50: var(--gris-50);
+  --color-gris-100: var(--gris-100);
+  --color-gris-200: var(--gris-200);
+  --color-gris-400: var(--gris-400);
+  --color-gris-500: var(--gris-500);
+  --color-gris-600: var(--gris-600);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-inter);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: var(--radius);     /* 14 px */
+  --radius-xl: 1rem;              /* 16 px */
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 14px;
+  }
+  /* Focus toujours visible au clavier */
+  :focus-visible {
+    outline: 2px solid var(--noir);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Le nom « sezam » : Inter 600, lettres rapprochées, aucun logo. */
+.nom-sezam {
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+/* Barres de défilement discrètes pour les rangées horizontales (talents proches…) */
+.sans-barre {
+  scrollbar-width: none;
+}
+.sans-barre::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animations coupées si l'utilisateur le demande */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

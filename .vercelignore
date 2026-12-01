@@ -1,0 +1,7 @@
+# Fichiers jamais envoyés à Vercel
+.env*
+!.env.example
+_archive
+captures
+test-results
+playwright-report
