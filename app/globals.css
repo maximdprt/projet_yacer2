@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Design system « étudiant et coloré », mise en page façon LinkedIn.
+ * Pas de dégradés, pas de mode sombre (V1). Contraste AA visé partout :
+ * les couleurs vives servent aux bordures et icônes ; le texte sur fond
+ * coloré utilise les teintes « texte » ci-dessous.
+ */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-fond: #f4f2ee;
+  --color-carte: #ffffff;
+  --color-bordure: #e0dfdc;
+  --color-texte: #1f1f1f;
+  --color-texte-doux: #5c5c5c;
+
+  /* Principale : violet */
+  --color-violet: #534ab7;
+  --color-violet-clair: #eeedfe;
+  --color-violet-texte: #3c3489;
+  /* Recommandation : corail */
+  --color-corail: #d85a30;
+  --color-corail-clair: #faece7;
+  --color-corail-texte: #712b13;
+  /* Échange et succès : vert d'eau */
+  --color-vert: #1d9e75;
+  --color-vert-clair: #e1f5ee;
+  --color-vert-texte: #085041;
+  /* Badge Pro : ambre */
+  --color-ambre: #c98a1b;
+  --color-ambre-clair: #faeeda;
+  --color-ambre-texte: #633806;
+  /* Accents : rose */
+  --color-rose: #d4537e;
+  --color-rose-clair: #fbeaf0;
+  --color-rose-texte: #72243e;
+
+  --radius-carte: 12px;
+}
+
+html {
+  background: var(--color-fond);
+  color: var(--color-texte);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+/* Focus visible et cohérent pour la navigation au clavier. */
+:focus-visible {
+  outline: 2px solid var(--color-violet);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Lien d'évitement (accessibilité). */
+.lien-evitement {
+  position: absolute;
+  left: -9999px;
+}
+.lien-evitement:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  background: white;
+  padding: 0.5rem 1rem;
+}

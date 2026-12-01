@@ -1,0 +1,52 @@
+# Sauvegarde hebdomadaire chiffrée (Supabase Free n'a pas de sauvegarde automatique).
+# Connexion par le pooler de session (IPv4) : les runners GitHub n'ont pas d'IPv6.
+name: Sauvegarde
+
+on:
+  schedule:
+    - cron: "0 2 * * 0" # dimanche 2 h UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Chaîne du pooler de session (Supabase > Connect > Session pooler), mot de passe inclus.
+      SUPABASE_DB_URL_POOLER: ${{ secrets.SUPABASE_DB_URL_POOLER }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Dump (rôles, schéma, données)
+        run: |
+          mkdir -p sauvegarde
+          supabase db dump --db-url "$SUPABASE_DB_URL_POOLER" -f sauvegarde/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL_POOLER" -f sauvegarde/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL_POOLER" -f sauvegarde/data.sql --use-copy --data-only
+      - name: Compression et chiffrement (AES-256-CBC, PBKDF2)
+        run: |
+          nom="sauvegarde-$(date -u +%Y%m%d).tar.gz.enc"
+          tar -czf - -C sauvegarde . \
+            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY -out "$nom"
+          rm -rf sauvegarde
+          echo "FICHIER=$nom" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-chiffree
+          path: ${{ env.FICHIER }}
+          retention-days: 56 # 8 semaines (règle 6)
+          if-no-files-found: error
+      - name: Alerte Discord en cas d'échec
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -fsS -H "Content-Type: application/json" \
+            -d "{\"content\":\"Sauvegarde hebdomadaire en échec (run ${GITHUB_RUN_ID}).\"}" \
+            "$DISCORD_WEBHOOK_URL" || true

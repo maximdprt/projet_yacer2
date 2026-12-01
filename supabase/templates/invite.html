@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+  <body style="margin:0;padding:24px;background:#f4f2ee;font-family:Inter,Arial,sans-serif;color:#1f1f1f;">
+    <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e0dfdc;border-radius:12px;">
+      <tr>
+        <td style="padding:28px;">
+          <p style="margin:0 0 16px;font-weight:500;color:#3c3489;">[Nom]</p>
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">Tu as accepté de relire des projets de juniors tech : voici ton invitation.</p>
+          <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Ton profil de pro vérifié est déjà préparé. Il te reste à le confirmer en quelques secondes.</p>
+          <p style="margin:0 0 24px;">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite"
+               style="display:inline-block;background:#534ab7;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:500;">Accepter l'invitation</a>
+          </p>
+          <p style="margin:0;font-size:13px;color:#5c5c5c;">Tu reçois ce message parce que l'équipe a obtenu ton accord. Sans action de ta part, l'invitation expire et aucun compte n'est créé.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

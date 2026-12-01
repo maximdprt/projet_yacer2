@@ -1,0 +1,42 @@
+# Smoke test : après chaque déploiement Vercel réussi, parcours minimal contre l'URL déployée.
+name: Smoke test
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL à tester (par défaut : secret PRODUCTION_URL)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.inputs.url || secrets.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Installer Playwright (pas encore listé dans package.json)
+        run: |
+          npm i --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Parcours de fumée
+        run: npx playwright test tests/smoke
+      - name: Alerte Discord en cas d'échec
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -fsS -H "Content-Type: application/json" \
+            -d "{\"content\":\"Smoke test en échec après déploiement (run ${GITHUB_RUN_ID}).\"}" \
+            "$DISCORD_WEBHOOK_URL" || true

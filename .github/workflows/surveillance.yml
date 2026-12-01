@@ -1,0 +1,35 @@
+# Surveillance quotidienne : santé de l'app et de la file de tâches.
+# Sert aussi de filet de sécurité contre la mise en pause de Supabase Free (7 jours sans activité).
+name: Surveillance
+
+on:
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sante:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PRODUCTION_URL: ${{ secrets.PRODUCTION_URL }}
+      OPS_SECRET: ${{ secrets.OPS_SECRET }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Appeler /api/ops/sante
+        run: |
+          code=$(curl -s -o reponse.json -w "%{http_code}" \
+            -H "Authorization: Bearer $OPS_SECRET" \
+            "${PRODUCTION_URL%/}/api/ops/sante" || echo "000")
+          echo "Code HTTP : $code"
+          ok=$(jq -r '.ok // false' reponse.json 2>/dev/null || echo false)
+          if [ "$code" != "200" ] || [ "$ok" != "true" ]; then
+            details=$(jq -c '{problemes, file}' reponse.json 2>/dev/null || echo '{}')
+            jq -n --arg c "Surveillance : problème détecté (HTTP $code). Détails : $details" '{content: $c}' > alerte.json
+            curl -fsS -H "Content-Type: application/json" -d @alerte.json "$DISCORD_WEBHOOK_URL" || true
+            exit 1
+          fi
+          echo "Tout va bien."

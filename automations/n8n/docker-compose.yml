@@ -1,0 +1,31 @@
+# n8n Community Edition, auto-hébergé pour l'équipe (usage interne, gratuit).
+# Accessible uniquement depuis ce PC (127.0.0.1) : n8n n'a pas besoin d'être joignable
+# depuis internet, il interroge l'app par les routes /api/ops/* protégées par OPS_SECRET.
+# Le produit ne dépend JAMAIS de n8n : on peut l'éteindre sans rien casser.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: porte-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Paris
+      - TZ=Europe/Paris
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      # Variables lues par les workflows avec {{ $env.NOM }} (fichier .env de ce dossier, jamais commité).
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - PORTE_URL=${PORTE_URL}
+      - OPS_SECRET=${OPS_SECRET}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+      - SHEET_PROS_ID=${SHEET_PROS_ID}
+    volumes:
+      - n8n_donnees:/home/node/.n8n
+
+volumes:
+  n8n_donnees:

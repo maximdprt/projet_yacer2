@@ -1,0 +1,65 @@
+{
+  "name": "Modération (signalements ouverts)",
+  "nodes": [
+    {
+      "id": "6a1f0c2e-0003-4a10-9a01-000000000001",
+      "name": "Toutes les 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 15 }] }
+      }
+    },
+    {
+      "id": "6a1f0c2e-0003-4a10-9a01-000000000002",
+      "name": "GET /api/ops/signalements-ouverts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PORTE_URL }}/api/ops/signalements-ouverts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $env.OPS_SECRET }}" }]
+        },
+        "options": { "timeout": 20000 }
+      }
+    },
+    {
+      "id": "6a1f0c2e-0003-4a10-9a01-000000000003",
+      "name": "Résumer (rien si aucun)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0],
+      "parameters": {
+        "jsCode": "// Uniquement des identifiants techniques et des liens : jamais la raison ni un nom.\nconst r = $input.first().json;\nconst liste = r.signalements ?? [];\nconst nombre = r.nombre ?? liste.length;\nif (!nombre) return [];\nconst base = $env.PORTE_URL;\nconst lignes = liste.slice(0, 15).map((s) => {\n  const lien = s.lien ?? (s.cible_type === 'projet' ? `${base}/p/${s.cible_id}` : '');\n  return `• ${s.cible_type} ${s.cible_id}${lien ? ' → ' + lien : ''} (signalement ${s.id})`;\n});\nconst texte = [`**Modération : ${nombre} signalement(s) ouvert(s)**`, ...lignes, nombre > 15 ? `… et ${nombre - 15} autre(s).` : '', 'Traiter : npm run admin -- traiter-signalement <id>'].filter(Boolean).join('\\n');\nreturn [{ json: { content: texte.slice(0, 1900) } }];"
+      }
+    },
+    {
+      "id": "6a1f0c2e-0003-4a10-9a01-000000000004",
+      "name": "Poster sur Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Toutes les 15 minutes": { "main": [[{ "node": "GET /api/ops/signalements-ouverts", "type": "main", "index": 0 }]] },
+    "GET /api/ops/signalements-ouverts": { "main": [[{ "node": "Résumer (rien si aucun)", "type": "main", "index": 0 }]] },
+    "Résumer (rien si aucun)": { "main": [[{ "node": "Poster sur Discord", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Europe/Paris" },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

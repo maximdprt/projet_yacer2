@@ -1,0 +1,65 @@
+{
+  "name": "Relance équipe (projets sans conseil 48 h)",
+  "nodes": [
+    {
+      "id": "6a1f0c2e-0004-4a10-9a01-000000000001",
+      "name": "Chaque jour 10 h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1, "triggerAtHour": 10, "triggerAtMinute": 0 }] }
+      }
+    },
+    {
+      "id": "6a1f0c2e-0004-4a10-9a01-000000000002",
+      "name": "GET /api/ops/projets-sans-conseil",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PORTE_URL }}/api/ops/projets-sans-conseil",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $env.OPS_SECRET }}" }]
+        },
+        "options": { "timeout": 20000 }
+      }
+    },
+    {
+      "id": "6a1f0c2e-0004-4a10-9a01-000000000003",
+      "name": "Composer la liste (rien si vide)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0],
+      "parameters": {
+        "jsCode": "// Liste des projets sans conseil depuis 48 h, avec les pros du même domaine à relancer à la main.\n// Aucun e-mail automatique n'est envoyé aux pros : c'est l'équipe qui relance.\nconst r = $input.first().json;\nconst projets = r.projets ?? [];\nif (!projets.length) return [];\nconst base = $env.PORTE_URL;\nconst lignes = projets.slice(0, 15).map((p) => {\n  const lien = p.lien ?? `${base}/p/${p.id}`;\n  const domaines = (p.domaines ?? []).join(', ') || 'domaine non renseigné';\n  const pros = p.pros_ids ?? p.pros ?? [];\n  const nbPros = Array.isArray(pros) ? pros.length : Number(pros) || 0;\n  const idsPros = Array.isArray(pros) ? pros.slice(0, 5).map((x) => (typeof x === 'string' ? x : x.id)).join(', ') : '';\n  return `• ${lien} — ${domaines} — ${nbPros} pro(s) du domaine${idsPros ? ' (ids : ' + idsPros + ')' : ''}`;\n});\nconst texte = [`**Relance équipe : ${projets.length} projet(s) sans conseil depuis 48 h**`, ...lignes, 'Les identifiants des pros se retrouvent dans Supabase ou avec scripts/admin.ts.'].join('\\n');\nreturn [{ json: { content: texte.slice(0, 1900) } }];"
+      }
+    },
+    {
+      "id": "6a1f0c2e-0004-4a10-9a01-000000000004",
+      "name": "Poster sur Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Chaque jour 10 h": { "main": [[{ "node": "GET /api/ops/projets-sans-conseil", "type": "main", "index": 0 }]] },
+    "GET /api/ops/projets-sans-conseil": { "main": [[{ "node": "Composer la liste (rien si vide)", "type": "main", "index": 0 }]] },
+    "Composer la liste (rien si vide)": { "main": [[{ "node": "Poster sur Discord", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Europe/Paris" },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

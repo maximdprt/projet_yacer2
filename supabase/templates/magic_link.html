@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+  <body style="margin:0;padding:24px;background:#f4f2ee;font-family:Inter,Arial,sans-serif;color:#1f1f1f;">
+    <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e0dfdc;border-radius:12px;">
+      <tr>
+        <td style="padding:28px;">
+          <p style="margin:0 0 16px;font-weight:500;color:#3c3489;">[Nom]</p>
+          <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Voici ton lien de connexion. Il est valable une heure et ne fonctionne qu'une fois.</p>
+          <p style="margin:0 0 24px;">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+               style="display:inline-block;background:#534ab7;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:500;">Me connecter</a>
+          </p>
+          <p style="margin:0;font-size:13px;color:#5c5c5c;">Si tu n'as pas demandé ce lien, ignore simplement ce message : personne ne pourra se connecter sans lui.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
