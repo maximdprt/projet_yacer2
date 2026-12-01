@@ -32,20 +32,20 @@ export default async function PageReglages() {
   const consentements = (data ?? []) as Consentement[];
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-6">
+    <div className="mx-auto max-w-[760px] space-y-4 px-4 sm:px-0">
       <h1 className="text-2xl font-medium">Réglages</h1>
 
-      <Card className="space-y-3 p-5">
-        <h2 className="text-lg font-medium">Visibilité</h2>
+      <Card id="visibilite" className="scroll-mt-20 space-y-3 p-6">
+        <h2 className="text-lg font-medium">Visibilité et statut en ligne</h2>
         <FormulaireVisibilite moi={moi} />
       </Card>
 
-      <Card className="space-y-3 p-5">
+      <Card id="emails" className="scroll-mt-20 space-y-3 p-6">
         <h2 className="text-lg font-medium">E-mails</h2>
         <FormulaireEmails moi={moi} />
       </Card>
 
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-3 p-6">
         <h2 className="text-lg font-medium">Mes consentements</h2>
         <p className="text-sm text-texte-doux">
           Chaque accord et chaque retrait est enregistré avec sa date. Pour retirer une transmission, va dans{" "}
@@ -74,7 +74,7 @@ export default async function PageReglages() {
         )}
       </Card>
 
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-3 p-6">
         <h2 className="text-lg font-medium">Exporter mes données</h2>
         <p className="text-sm text-texte-doux">
           Télécharge toutes tes données au format JSON (profil, projets, commentaires, portes, consentements, messages écrits…).
@@ -85,7 +85,7 @@ export default async function PageReglages() {
         </a>
       </Card>
 
-      <Card className="space-y-3 border-rose/40 p-5">
+      <Card className="space-y-3 border-rose/40 p-6">
         <h2 className="text-lg font-medium text-rose-texte">Supprimer mon compte</h2>
         <FormulaireSuppression />
       </Card>

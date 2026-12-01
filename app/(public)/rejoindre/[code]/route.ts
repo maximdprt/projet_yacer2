@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { data: profil } = await supabase.from("profils").select("pseudo").eq("id", auth.user.id).maybeSingle();
     if (profil) {
       const { error } = await supabase.rpc("rejoindre_ecole", { p_code: codePropre });
-      return NextResponse.redirect(`${origin}/u/${profil.pseudo}?ecole=${error ? "erreur" : "ok"}`);
+      return NextResponse.redirect(`${origin}/in/${profil.pseudo}?ecole=${error ? "erreur" : "ok"}`);
     }
   }
 

@@ -3,15 +3,17 @@ import { redirect } from "next/navigation";
 import { DoorOpen, Eye, GitBranch, MessageSquareText } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { styleBouton } from "@/components/ui/button";
-import { CartePost } from "@/components/projets/carte-post";
+import { CartePost } from "@/components/post/carte-post";
 import { getMonProfil } from "@/lib/auth";
 import { creerClientServeur } from "@/lib/supabase/serveur";
 import { SELECT_PROJET, completerProjets } from "@/lib/requetes";
 import { APP_NAME, PROMESSE } from "@/lib/config";
 
 /**
- * Accueil public : la promesse, les deux portes d'entrée, 3 projets récents
- * (du plus récent au plus ancien, sans sélection algorithmique) et les liens légaux.
+ * Accueil public, façon page d'accueil de LinkedIn : grande promesse à gauche avec
+ * les deux portes d'entrée en pilules, encadré « Comment ça marche » à droite,
+ * 3 projets récents (du plus récent au plus ancien, sans sélection algorithmique)
+ * et les liens légaux.
  */
 export default async function Accueil() {
   const moi = await getMonProfil();
@@ -28,21 +30,27 @@ export default async function Accueil() {
   return (
     <div className="space-y-10">
       {/* Promesse */}
-      <section className="grid items-center gap-8 py-6 md:grid-cols-[1.2fr_1fr]">
+      <section className="grid items-center gap-8 px-4 py-6 sm:px-0 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <p className="text-sm font-medium text-violet-texte">Le réseau des juniors tech</p>
-          <h1 className="mt-2 text-4xl font-medium leading-tight sm:text-5xl">{PROMESSE}</h1>
+          <p className="font-mono text-sm font-medium text-violet-texte">Le réseau social des juniors tech</p>
+          <h1 className="mt-2 text-4xl font-medium leading-tight text-violet-texte sm:text-[56px] sm:leading-[1.1]">{PROMESSE}</h1>
           <p className="mt-4 max-w-xl text-texte-doux">
             Tu publies ton projet avec son lien GitHub. Des développeurs en poste le relisent et te conseillent. Si ton
             travail les convainc, ils te recommandent dans leur entreprise ou te proposent un échange.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex max-w-sm flex-col gap-3">
             <Link href="/connexion?profil=junior" className={styleBouton({ taille: "lg" })}>
               Je cherche une alternance
             </Link>
             <Link href="/connexion?profil=pro" className={styleBouton({ variante: "secondaire", taille: "lg" })}>
               Je suis en poste
             </Link>
+            <p className="text-center text-sm text-texte-doux">
+              Déjà membre ?{" "}
+              <Link href="/connexion" className="font-medium text-violet-texte underline">
+                S&apos;identifier
+              </Link>
+            </p>
           </div>
           <p className="mt-3 text-xs text-texte-doux">Gratuit pour les juniors, sans abonnement ni option payante.</p>
         </div>
@@ -64,7 +72,7 @@ export default async function Accueil() {
             </Etape>
           </ol>
           <Link href="/comment-ca-marche" className="mt-4 inline-block text-sm text-violet-texte underline">
-            Ce que voient les recruteurs, ce que fait l&apos;IA
+            Ce que voient les recruteurs, et comment les listes sont ordonnées
           </Link>
         </Card>
       </section>

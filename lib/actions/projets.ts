@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/supabase/serveur";
-import { verifierDepotPublic } from "@/lib/github";
-import { lireFormulaireProjet, schemaProjet } from "@/lib/validation/projet";
+import { lireFormulaireProjet, schemaProjet, schemaRepublication } from "@/lib/validation/projet";
 import { premiereErreur } from "@/lib/validation/commun";
 import type { ResultatAction } from "@/lib/types";
+
+// Projets (= posts). GitHub = des liens : on vérifie seulement le format de l'URL
+// (Zod), sans aucun appel à l'API GitHub (cadrage, décision 8).
 
 /** Traduit une erreur de la base en message compréhensible. */
 function messageErreurBase(message: string | undefined) {
@@ -14,24 +15,26 @@ function messageErreurBase(message: string | undefined) {
   if (message.includes("Limite atteinte")) return message.replace(/^.*?(Limite atteinte)/, "$1");
   if (message.includes("Onglet invalide")) return "Cet onglet ne t'appartient pas.";
   if (message.includes("row-level security")) return "Tu n'as pas le droit de faire cette action.";
+  if (message.includes("duplicate key")) return "C'est déjà fait.";
   return "Une erreur est survenue. Réessaie dans un instant.";
 }
 
-/** Le dépôt doit être public : on ne lit jamais un dépôt privé. */
-async function controlerDepot(url: string): Promise<string | null> {
-  try {
-    const depot = await verifierDepotPublic(url);
-    if (!depot.public) return "Ce dépôt est introuvable ou privé. Rends-le public pour le publier.";
-    return null;
-  } catch {
-    return "Impossible de vérifier le dépôt GitHub pour l'instant. Réessaie dans un instant.";
-  }
+/** Champs d'un projet tels qu'écrits en base (mêmes colonnes en création et en modification). */
+function colonnesProjet(p: ReturnType<typeof schemaProjet.parse>) {
+  return {
+    onglet_id: p.onglet_id,
+    titre: p.titre,
+    texte: p.texte,
+    github_url: p.github_url,
+    demo_url: p.demo_url,
+    stack: p.stack,
+    fait_moi_meme: p.fait_moi_meme,
+    a_relire: p.a_relire,
+    construit_avec: p.construit_avec,
+  };
 }
 
-/**
- * Publier un projet. Le trigger SQL crée la tâche `resume_ia` si le junior
- * a laissé la case cochée ; le worker la traite dans la minute.
- */
+/** Publier un projet depuis le composeur « Commencer un post ». Renvoie l'id du post. */
 export async function publierProjet(_etat: ResultatAction<string> | null, fd: FormData): Promise<ResultatAction<string>> {
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
@@ -39,77 +42,38 @@ export async function publierProjet(_etat: ResultatAction<string> | null, fd: Fo
 
   const analyse = schemaProjet.safeParse(lireFormulaireProjet(fd));
   if (!analyse.success) return { ok: false, erreur: premiereErreur(analyse.error) };
-  const p = analyse.data;
-
-  const erreurDepot = await controlerDepot(p.github_url);
-  if (erreurDepot) return { ok: false, erreur: erreurDepot };
 
   const { data, error } = await supabase
     .from("projets")
-    .insert({
-      auteur_id: auth.user.id,
-      onglet_id: p.onglet_id,
-      titre: p.titre,
-      texte: p.texte,
-      github_url: p.github_url,
-      demo_url: p.demo_url,
-      stack: p.stack,
-      fait_moi_meme: p.fait_moi_meme,
-      a_relire: p.a_relire,
-      construit_avec: p.construit_avec,
-      usage_ia: p.construit_avec === "sans_ia" ? null : p.usage_ia,
-      resume_active: p.resume_active,
-    })
+    .insert({ auteur_id: auth.user.id, ...colonnesProjet(analyse.data) })
     .select("id")
     .single();
-
   if (error || !data) return { ok: false, erreur: messageErreurBase(error?.message) };
 
   revalidatePath("/fil");
-  redirect(`/p/${data.id}`);
+  return { ok: true, donnees: data.id as string, message: "Ton post est publié." };
 }
 
 /** Modifier un projet (auteur seulement, garanti par la RLS). */
 export async function modifierProjet(_etat: ResultatAction<string> | null, fd: FormData): Promise<ResultatAction<string>> {
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { ok: false, erreur: "Connecte-toi pour modifier ce projet." };
+  if (!auth.user) return { ok: false, erreur: "Connecte-toi pour modifier ce post." };
 
   const id = String(fd.get("id") ?? "");
   const analyse = schemaProjet.safeParse(lireFormulaireProjet(fd));
   if (!analyse.success) return { ok: false, erreur: premiereErreur(analyse.error) };
-  const p = analyse.data;
-
-  // On ne revérifie le dépôt que si le lien change (le résumé n'est recalculé que dans ce cas).
-  const { data: actuel } = await supabase.from("projets").select("github_url, auteur_id").eq("id", id).maybeSingle();
-  if (!actuel || actuel.auteur_id !== auth.user.id) return { ok: false, erreur: "Projet introuvable." };
-  if (actuel.github_url !== p.github_url) {
-    const erreurDepot = await controlerDepot(p.github_url);
-    if (erreurDepot) return { ok: false, erreur: erreurDepot };
-  }
 
   const { error } = await supabase
     .from("projets")
-    .update({
-      onglet_id: p.onglet_id,
-      titre: p.titre,
-      texte: p.texte,
-      github_url: p.github_url,
-      demo_url: p.demo_url,
-      stack: p.stack,
-      fait_moi_meme: p.fait_moi_meme,
-      a_relire: p.a_relire,
-      construit_avec: p.construit_avec,
-      usage_ia: p.construit_avec === "sans_ia" ? null : p.usage_ia,
-      resume_active: p.resume_active,
-    })
-    .eq("id", id);
-
+    .update(colonnesProjet(analyse.data))
+    .eq("id", id)
+    .eq("auteur_id", auth.user.id);
   if (error) return { ok: false, erreur: messageErreurBase(error.message) };
 
-  revalidatePath(`/p/${id}`);
+  revalidatePath(`/projet/${id}`);
   revalidatePath("/fil");
-  redirect(`/p/${id}`);
+  return { ok: true, donnees: id, message: "Post modifié." };
 }
 
 /** Supprimer un projet (auteur seulement). */
@@ -122,39 +86,74 @@ export async function supprimerProjet(projetId: string): Promise<ResultatAction>
   if (error) return { ok: false, erreur: messageErreurBase(error.message) };
 
   revalidatePath("/fil");
-  return { ok: true, message: "Projet supprimé." };
+  return { ok: true, message: "Post supprimé." };
 }
 
-/** Le junior retire son accord : le résumé IA est supprimé immédiatement (trigger SQL). */
-export async function retirerResumeIA(projetId: string): Promise<ResultatAction> {
+/** Republier un post : il apparaît dans le fil de mes abonnés (« X a republié »). */
+export async function republier(projetId: string, commentaire?: string): Promise<ResultatAction> {
+  const supabase = await creerClientServeur();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, erreur: "Connecte-toi pour republier." };
+
+  const analyse = schemaRepublication.safeParse({ projet_id: projetId, commentaire: commentaire ?? "" });
+  if (!analyse.success) return { ok: false, erreur: premiereErreur(analyse.error) };
+
+  const { error } = await supabase.from("republications").insert({
+    profil_id: auth.user.id,
+    projet_id: analyse.data.projet_id,
+    commentaire: analyse.data.commentaire,
+  });
+  if (error) return { ok: false, erreur: messageErreurBase(error.message) };
+
+  revalidatePath("/fil");
+  revalidatePath(`/projet/${projetId}`);
+  return { ok: true, message: "Post republié auprès de tes abonnés." };
+}
+
+/** Retirer ma republication. */
+export async function retirerRepublication(projetId: string): Promise<ResultatAction> {
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, erreur: "Connecte-toi." };
 
   const { error } = await supabase
-    .from("projets")
-    .update({ resume_active: false })
-    .eq("id", projetId)
-    .eq("auteur_id", auth.user.id);
+    .from("republications")
+    .delete()
+    .eq("profil_id", auth.user.id)
+    .eq("projet_id", projetId);
   if (error) return { ok: false, erreur: messageErreurBase(error.message) };
 
-  revalidatePath(`/p/${projetId}`);
-  return { ok: true, message: "Résumé supprimé." };
+  revalidatePath("/fil");
+  revalidatePath(`/projet/${projetId}`);
+  return { ok: true, message: "Republication retirée." };
 }
 
-/** Le junior réactive le résumé IA : une nouvelle tâche `resume_ia` est créée. */
-export async function reactiverResumeIA(projetId: string): Promise<ResultatAction> {
+/** Enregistrer un post (privé : seul moi le vois dans « Enregistrés »). */
+export async function enregistrer(projetId: string): Promise<ResultatAction> {
+  const supabase = await creerClientServeur();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, erreur: "Connecte-toi pour enregistrer." };
+
+  const { error } = await supabase.from("enregistrements").insert({ profil_id: auth.user.id, projet_id: projetId });
+  if (error && !error.message.includes("duplicate key")) return { ok: false, erreur: messageErreurBase(error.message) };
+
+  revalidatePath("/fil");
+  return { ok: true, message: "Post enregistré." };
+}
+
+/** Retirer un post des enregistrés. */
+export async function retirerEnregistrement(projetId: string): Promise<ResultatAction> {
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, erreur: "Connecte-toi." };
 
   const { error } = await supabase
-    .from("projets")
-    .update({ resume_active: true })
-    .eq("id", projetId)
-    .eq("auteur_id", auth.user.id);
+    .from("enregistrements")
+    .delete()
+    .eq("profil_id", auth.user.id)
+    .eq("projet_id", projetId);
   if (error) return { ok: false, erreur: messageErreurBase(error.message) };
 
-  revalidatePath(`/p/${projetId}`);
-  return { ok: true, message: "Résumé demandé." };
+  revalidatePath("/fil");
+  return { ok: true, message: "Retiré des enregistrés." };
 }

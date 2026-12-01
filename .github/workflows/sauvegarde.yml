@@ -1,5 +1,7 @@
-# Sauvegarde hebdomadaire chiffrée (Supabase Free n'a pas de sauvegarde automatique).
-# Connexion par le pooler de session (IPv4) : les runners GitHub n'ont pas d'IPv6.
+# Sauvegarde hebdomadaire chiffrée (Supabase Free n'a pas de sauvegarde automatique),
+# puis restauration d'essai dans la base Supabase locale du runner, pour prouver
+# que la sauvegarde est exploitable. Connexion par le pooler de session (IPv4) :
+# les runners GitHub n'ont pas d'IPv6.
 name: Sauvegarde
 
 on:
@@ -13,7 +15,7 @@ permissions:
 jobs:
   sauvegarde:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # Chaîne du pooler de session (Supabase > Connect > Session pooler), mot de passe inclus.
       SUPABASE_DB_URL_POOLER: ${{ secrets.SUPABASE_DB_URL_POOLER }}
@@ -42,11 +44,16 @@ jobs:
           path: ${{ env.FICHIER }}
           retention-days: 56 # 8 semaines (règle 6)
           if-no-files-found: error
-      - name: Alerte Discord en cas d'échec
-        if: failure()
+      - name: Démarrer une base Supabase vierge sur le runner
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,mailpit
+      - name: Restauration d'essai
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          CIBLE: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          CONFIRMER: oui
         run: |
-          curl -fsS -H "Content-Type: application/json" \
-            -d "{\"content\":\"Sauvegarde hebdomadaire en échec (run ${GITHUB_RUN_ID}).\"}" \
-            "$DISCORD_WEBHOOK_URL" || true
+          bash scripts/restauration.sh "$FICHIER"
+          nb=$(psql "$CIBLE" -tAc "select count(*) from public.profils")
+          echo "Profils restaurés : $nb"
+      - name: Arrêter Supabase
+        if: always()
+        run: supabase stop --no-backup || true

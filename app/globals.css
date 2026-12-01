@@ -1,19 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Design system « étudiant et coloré », mise en page façon LinkedIn.
- * Pas de dégradés, pas de mode sombre (V1). Contraste AA visé partout :
- * les couleurs vives servent aux bordures et icônes ; le texte sur fond
- * coloré utilise les teintes « texte » ci-dessous.
+ * Interface LinkedIn, en plus tech et plus chaleureux (cadrage, section 6).
+ * Fonds blancs, beaucoup d'espace, une couleur d'accent par élément.
+ * Pas de mode sombre (V1). Contraste AA visé partout : les couleurs vives
+ * servent aux bordures, anneaux et icônes ; le texte sur fond coloré utilise
+ * les teintes « texte ».
  */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Police des éléments tech : carte GitHub façon terminal, tags de stack. */
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --color-fond: #f4f2ee;
   --color-carte: #ffffff;
   --color-bordure: #e0dfdc;
   --color-texte: #1f1f1f;
   --color-texte-doux: #5c5c5c;
+  /* Carte GitHub façon terminal */
+  --color-terminal: #161b22;
+  --color-terminal-texte: #e6edf3;
+  --color-terminal-doux: #9da7b3;
+  /* Pastilles de non-lus (rouge LinkedIn, contraste AA avec le blanc) */
+  --color-alerte: #cc1016;
 
   /* Principale : violet */
   --color-violet: #534ab7;
@@ -36,7 +45,8 @@
   --color-rose-clair: #fbeaf0;
   --color-rose-texte: #72243e;
 
-  --radius-carte: 12px;
+  /* Coins arrondis à 16 px (identité chaleureuse). */
+  --radius-carte: 16px;
 }
 
 html {
@@ -67,4 +77,26 @@ body {
   z-index: 100;
   background: white;
   padding: 0.5rem 1rem;
+}
+
+/* Animations coupées si l'utilisateur le demande (prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Squelettes de chargement. */
+@keyframes pulsation {
+  50% { opacity: 0.5; }
+}
+.squelette {
+  background: #ebe9e4;
+  border-radius: 8px;
+  animation: pulsation 1.6s ease-in-out infinite;
 }

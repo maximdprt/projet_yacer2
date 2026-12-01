@@ -62,7 +62,7 @@ export async function recommander(_etat: ResultatAction | null, fd: FormData): P
   });
   if (error) return { ok: false, erreur: traduireErreur(error.message, error.code) };
 
-  revalidatePath(`/p/${r.projet_id}`);
+  revalidatePath(`/projet/${r.projet_id}`);
   return {
     ok: true,
     message: "Recommandation envoyée au junior. Il choisira de l'afficher et, si tu l'as demandé, d'accepter la transmission.",
@@ -95,8 +95,8 @@ export async function proposerEchange(_etat: ResultatAction | null, fd: FormData
   });
   if (error) return { ok: false, erreur: traduireErreur(error.message, error.code) };
 
-  revalidatePath(`/p/${e.projet_id}`);
-  revalidatePath("/messages");
+  revalidatePath(`/projet/${e.projet_id}`);
+  revalidatePath("/messagerie");
   return { ok: true, message: "Proposition envoyée. Une conversation s'est ouverte dans ta messagerie." };
 }
 

@@ -1,7 +1,8 @@
 -- =============================================================================
 -- Données de DÉMO (toutes marquées demo = true) — règle 24.
 -- 1 école, 12 juniors, 5 pros vérifiés, 1 admin d'école, 20 projets pointant vers
--- de vrais dépôts publics open source, des commentaires, 3 recommandations, 1 échange.
+-- de vrais dépôts publics open source, des commentaires, des republications,
+-- 3 recommandations, 1 échange et 8 conversations réalistes.
 --
 -- Les profils sont FICTIFS. Les dépôts sont de vrais projets open source utilisés
 -- comme exemples : ils n'ont pas été réalisés par ces profils, et chaque projet
@@ -122,12 +123,12 @@ insert into public.onglets (id, profil_id, nom, ordre) values
 -- -----------------------------------------------------------------------------
 insert into public.projets (
   id, auteur_id, onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme, a_relire,
-  construit_avec, usage_ia, resume_active, demo, created_at, updated_at
+  construit_avec, demo, created_at, updated_at
 )
 select
   p.id::uuid, p.auteur::uuid, p.onglet::uuid, p.titre, p.texte, p.github, p.demo_url, p.stack,
   'Donnée de démo : ce dépôt open source sert d''exemple, il n''a pas été réalisé par ce profil fictif.',
-  p.a_relire, p.construit, p.usage_ia, true, true,
+  p.a_relire, p.construit, true,
   now() - (p.jours || ' days')::interval, now() - (p.jours || ' days')::interval
 from (values
   ('60000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '70000000-0000-4000-8000-000000000001', 'Étude d''un framework web minimaliste pour Node.js', 'J''ai décortiqué le routage et les middlewares pour comprendre comment une requête traverse l''application.', 'https://github.com/expressjs/express', null, '{Node.js,JavaScript,HTTP}', 'L''organisation des middlewares et la gestion des erreurs.', 'sans_ia', null, '12'),
@@ -216,8 +217,120 @@ insert into public.portes (id, type, pro_id, junior_id, projet_id, message, lien
   ('90000000-0000-4000-8000-000000000004', 'echange', '20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000007', '60000000-0000-4000-8000-000000000012',
    'Ton analyse des règles d''accès m''a plu. On en parle 20 minutes ? Choisis un créneau qui t''arrange.', 'https://cal.com/', now() - interval '3 days');
 
--- Réponse de la junior dans la conversation ouverte par l'échange (vraie discussion).
-insert into public.messages (conversation_id, auteur_id, contenu, created_at)
-select m.conversation_id, '10000000-0000-4000-8000-000000000007', 'Avec plaisir, merci ! Je réserve un créneau jeudi.', now() - interval '2 days'
+-- -----------------------------------------------------------------------------
+-- 9. Formations, republications, enregistrements
+-- -----------------------------------------------------------------------------
+insert into public.formations (profil_id, ecole_nom, diplome, debut, fin)
+select id, 'École démo du numérique', 'Bachelor développement (fictif)', date '2024-09-01', date '2027-06-30'
+from public.profils where demo and statut = 'en_recherche';
+
+insert into public.formations (profil_id, ecole_nom, diplome, debut, fin) values
+  ('20000000-0000-4000-8000-000000000001', 'Université démo', 'Master informatique (fictif)', date '2012-09-01', date '2017-06-30'),
+  ('20000000-0000-4000-8000-000000000003', 'École d''ingénieurs démo', 'Diplôme d''ingénieur (fictif)', date '2010-09-01', date '2015-06-30');
+
+insert into public.republications (profil_id, projet_id, commentaire, created_at) values
+  ('20000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'Une lecture de code très propre, à suivre.', now() - interval '5 days'),
+  ('20000000-0000-4000-8000-000000000003', '60000000-0000-4000-8000-000000000005', null, now() - interval '3 days'),
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000014', 'Super ressource pour réviser les graphes.', now() - interval '2 days');
+
+insert into public.enregistrements (profil_id, projet_id) values
+  ('20000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000015'),
+  ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000012');
+
+-- -----------------------------------------------------------------------------
+-- 10. Messagerie : 8 conversations réalistes.
+-- Les 4 portes ont déjà ouvert 4 conversations (3 cartes « recommandation reçue »
+-- et 1 carte « Choisir un créneau ») ; on recale leurs dates, puis on ajoute des
+-- réponses et 4 autres conversations (des 👍, des posts envoyés).
+-- Le seed tourne en contexte de confiance : les dates fournies sont conservées.
+-- -----------------------------------------------------------------------------
+update public.messages m set created_at = p.created_at
+from public.portes p where m.porte_id = p.id;
+
+do $$
+declare
+  v_conv uuid;
+begin
+  -- 1. Échange Fatou ↔ Sarah : la junior répond et réserve un créneau.
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000007');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, created_at) values
+    (v_conv, '10000000-0000-4000-8000-000000000007', 'Avec plaisir, merci ! Je réserve un créneau jeudi.', 'texte', now() - interval '2 days 20 hours'),
+    (v_conv, '20000000-0000-4000-8000-000000000004', 'Parfait, à jeudi. Prépare deux ou trois questions sur tes tests.', 'texte', now() - interval '2 days 19 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000007', '', 'like', now() - interval '2 days 18 hours');
+
+  -- 2. Recommandation Karim → Léa : la junior remercie.
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, created_at) values
+    (v_conv, '10000000-0000-4000-8000-000000000001', 'Merci beaucoup pour la recommandation, ça me touche !', 'texte', now() - interval '5 days'),
+    (v_conv, '20000000-0000-4000-8000-000000000001', 'Tu l''as méritée. Tiens-moi au courant de tes candidatures.', 'texte', now() - interval '4 days 23 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000001', '', 'like', now() - interval '4 days 22 hours');
+
+  -- 3. Recommandation Olivier → Malik : un message court.
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000004');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, created_at) values
+    (v_conv, '10000000-0000-4000-8000-000000000004', 'Merci Olivier ! Je l''affiche sur mon profil.', 'texte', now() - interval '3 days');
+
+  -- 4. Recommandation en attente Julie → Chloé : pas encore de réponse (non lue pour Chloé).
+
+  -- 5. Karim ↔ Yanis : discussion après un conseil.
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, created_at) values
+    (v_conv, '20000000-0000-4000-8000-000000000001', 'Salut Yanis, ton explication du contexte de requête m''a plu. Tu cherches pour quand ?', 'texte', now() - interval '9 days'),
+    (v_conv, '10000000-0000-4000-8000-000000000002', 'Merci ! Je cherche une alternance à partir de janvier.', 'texte', now() - interval '8 days 22 hours'),
+    (v_conv, '20000000-0000-4000-8000-000000000001', 'Noté, je garde ton profil en tête.', 'texte', now() - interval '8 days 21 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000002', '', 'like', now() - interval '8 days 20 hours');
+
+  -- 6. Julie ↔ Amel : un post envoyé.
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000009');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, projet_id, created_at) values
+    (v_conv, '20000000-0000-4000-8000-000000000002', 'Regarde ce projet, il rejoint tes notes sur les graphes.', 'texte', null, now() - interval '1 day 4 hours'),
+    (v_conv, '20000000-0000-4000-8000-000000000002', '', 'post', '60000000-0000-4000-8000-000000000015', now() - interval '1 day 3 hours 59 minutes'),
+    (v_conv, '10000000-0000-4000-8000-000000000009', 'Merci, je regarde ce soir !', 'texte', null, now() - interval '1 day 2 hours');
+
+  -- 7. Malik ↔ Léa (même école) : partage entre juniors.
+  v_conv := public.ouvrir_ou_trouver_conversation('10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, projet_id, created_at) values
+    (v_conv, '10000000-0000-4000-8000-000000000004', '', 'post', '60000000-0000-4000-8000-000000000020', now() - interval '20 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000004', 'Tu as vu la partie sur la RLS ? Ça pourrait t''aider pour ton API.', 'texte', null, now() - interval '19 hours 59 minutes'),
+    (v_conv, '10000000-0000-4000-8000-000000000001', 'Oui, très utile, merci !', 'texte', null, now() - interval '19 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000004', '', 'like', null, now() - interval '18 hours 58 minutes');
+
+  -- 8. Olivier ↔ Inès : conseil sur l'accessibilité (non lu pour Olivier).
+  v_conv := public.ouvrir_ou_trouver_conversation('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000005');
+  insert into public.messages (conversation_id, auteur_id, contenu, type, created_at) values
+    (v_conv, '20000000-0000-4000-8000-000000000003', 'Ton point sur l''accessibilité des formes est intéressant. Tu veux qu''on en parle 15 minutes ?', 'texte', now() - interval '6 hours'),
+    (v_conv, '10000000-0000-4000-8000-000000000005', 'Avec grand plaisir ! Je suis disponible demain après-midi.', 'texte', now() - interval '2 hours');
+end;
+$$;
+
+-- Une réaction emoji, pour l'exemple.
+insert into public.reactions_messages (message_id, profil_id, emoji)
+select m.id, '20000000-0000-4000-8000-000000000001', '🚀'
 from public.messages m
-where m.porte_id = '90000000-0000-4000-8000-000000000004';
+where m.auteur_id = '10000000-0000-4000-8000-000000000001' and m.contenu like 'Merci beaucoup pour la recommandation%';
+
+-- Dates des conversations, et lectures : chacun a tout lu, sauf Chloé
+-- (recommandation en attente) et Olivier (réponse d'Inès), qui ont du non lu.
+update public.conversations c
+set dernier_message_at = sub.dernier
+from (select conversation_id, max(created_at) as dernier from public.messages group by conversation_id) sub
+where c.id = sub.conversation_id;
+
+update public.participants pa
+set dernier_lu_at = coalesce((select max(m.created_at) from public.messages m where m.conversation_id = pa.conversation_id), now())
+where pa.profil_id in (select id from public.profils where demo);
+
+update public.participants
+set dernier_lu_at = now() - interval '3 days'
+where profil_id = '10000000-0000-4000-8000-000000000003';
+
+update public.participants
+set dernier_lu_at = now() - interval '5 hours'
+where profil_id = '20000000-0000-4000-8000-000000000003'
+  and conversation_id = public.conversation_entre('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000005');
+
+-- Les e-mails déclenchés par ces données ne partiraient jamais (profils démo) : on vide la file.
+delete from public.taches
+where type = 'email'
+  and donnees ? 'profil_id'
+  and (donnees ->> 'profil_id')::uuid in (select id from public.profils where demo);

@@ -8,7 +8,7 @@ export default async function LayoutPublic({ children }: { children: React.React
   return (
     <>
       <BarreHaut moi={moi} />
-      <main id="contenu" className="mx-auto max-w-[1128px] px-4 py-6">
+      <main id="contenu" className="mx-auto max-w-[1128px] px-4 pb-24 pt-6 md:pb-10">
         {children}
       </main>
       <PiedDePage />

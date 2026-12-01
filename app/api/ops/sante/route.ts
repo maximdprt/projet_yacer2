@@ -6,7 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Santé du système (appelée chaque jour par GitHub Actions, et par n8n) :
+ * Santé du système (appelée chaque jour par le workflow GitHub Actions surveillance.yml,
+ * qui échoue en cas de problème, ce qui déclenche l'e-mail automatique de GitHub) :
  * base joignable, file de tâches pas bloquée, pas d'échec non traité depuis plus de 24 h.
  * Ne renvoie que des chiffres. 503 en cas de problème.
  */

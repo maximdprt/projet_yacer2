@@ -4,6 +4,7 @@
  * poste d'un membre de l'équipe. Usage :
  *
  *   npm run admin -- verifier-pro <pseudo>
+ *   npm run admin -- inviter-pro <email> <prenom> <entreprise> <poste> [domaines,séparés,par,virgules]
  *   npm run admin -- ajouter-admin-ecole <pseudo> <ecole_id>
  *   npm run admin -- creer-ecole "<nom>" "<ville>"
  *   npm run admin -- traiter-signalement <id>
@@ -59,7 +60,30 @@ async function creerEcole(nom?: string, ville?: string) {
   const { data, error } = await admin.from("ecoles").insert({ nom, ville: ville ?? null }).select("id, code_invitation").single();
   if (error) arreter(error.message);
   console.log(`✔ École créée : id ${data.id}, code d'invitation ${data.code_invitation}`);
-  console.log(`  Lien à envoyer à la promo : <SITE_URL>/inscription?code=${data.code_invitation}`);
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "<SITE_URL>").replace(/\/$/, "");
+  console.log(`  Lien à envoyer à la promo : ${site}/rejoindre/${data.code_invitation}`);
+}
+
+// Invitation d'un pro (l'équipe a obtenu son accord AVANT). Le trigger SQL envoie
+// l'e-mail d'invitation ; à l'inscription, le profil est prérempli et Pro vérifié.
+async function inviterPro(email?: string, prenom?: string, entreprise?: string, poste?: string, domaines?: string) {
+  if (!email || !prenom || !entreprise || !poste) {
+    arreter('Usage : inviter-pro <email> <prenom> "<entreprise>" "<poste>" [domaines,séparés,par,virgules]');
+  }
+  const { data, error } = await admin
+    .from("invitations")
+    .insert({
+      email: email.trim().toLowerCase(),
+      prenom,
+      entreprise,
+      poste,
+      domaines: (domaines ?? "").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean),
+      invite_par: "scripts/admin.ts",
+    })
+    .select("id")
+    .single();
+  if (error) arreter(error.code === "23505" ? "Une invitation est déjà en cours pour cette adresse." : error.message);
+  console.log(`✔ Invitation créée (${data.id}). L'e-mail part par la file de tâches dans la minute.`);
 }
 
 async function traiterSignalement(id?: string) {
@@ -67,7 +91,7 @@ async function traiterSignalement(id?: string) {
   const { data: s, error } = await admin.from("signalements").select("*").eq("id", id).maybeSingle();
   if (error) arreter(error.message);
   if (!s) arreter("Signalement introuvable.");
-  // Affichage local uniquement (jamais envoyé sur Discord).
+  // Affichage local uniquement, dans le terminal de l'équipe.
   console.log("Signalement :", { cible_type: s.cible_type, cible_id: s.cible_id, raison: s.raison, cree_le: s.created_at });
   const { error: errMaj } = await admin.from("signalements").update({ statut: "traite" }).eq("id", id);
   if (errMaj) arreter(errMaj.message);
@@ -108,6 +132,8 @@ async function principal() {
   switch (commande) {
     case "verifier-pro":
       return verifierPro(args[0]);
+    case "inviter-pro":
+      return inviterPro(args[0], args[1], args[2], args[3], args[4]);
     case "ajouter-admin-ecole":
       return ajouterAdminEcole(args[0], args[1]);
     case "creer-ecole":
@@ -122,7 +148,7 @@ async function principal() {
       return lienConnexion(args[0]);
     default:
       console.log(
-        "Commandes : verifier-pro <pseudo> · ajouter-admin-ecole <pseudo> <ecole_id> · creer-ecole <nom> <ville> · traiter-signalement <id> · purger-demo · tache-test [--echouer] · lien-connexion <email>",
+        "Commandes : verifier-pro <pseudo> · inviter-pro <email> <prenom> <entreprise> <poste> [domaines] · ajouter-admin-ecole <pseudo> <ecole_id> · creer-ecole <nom> <ville> · traiter-signalement <id> · purger-demo · tache-test [--echouer] · lien-connexion <email>",
       );
       process.exit(commande ? 1 : 0);
   }

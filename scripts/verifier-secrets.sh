@@ -14,10 +14,9 @@ set -uo pipefail
 declare -A MOTIFS=(
   ["JWT (clé Supabase)"]='eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
   ["Clé de type sk-"]='sk-[A-Za-z0-9_-]{20,}'
-  ["Jeton GitHub"]='(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'
-  ["Webhook Discord"]='discord(app)?\.com/api/webhooks/[0-9]{10,}/[A-Za-z0-9_-]{20,}'
+  ["Jeton GitHub (ne doit jamais être utilisé ni commité)"]='(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'
   ["Clé privée"]='-----BEGIN [A-Z ]*PRIVATE KEY-----'
-  ["Variable secrète remplie"]='^[[:space:]]*(export[[:space:]]+)?(SUPABASE_SERVICE_ROLE_KEY|SUPABASE_DB_PASSWORD|SMTP_PASSWORD|MISTRAL_API_KEY|GITHUB_TOKEN|WORKER_SECRET|OPS_SECRET|BACKUP_ENCRYPTION_KEY|DISCORD_WEBHOOK_URL|SUPABASE_ACCESS_TOKEN)[[:space:]]*=[[:space:]]*["'"'"']?[^[:space:]"'"'"'$<]{8,}'
+  ["Variable secrète remplie"]='^[[:space:]]*(export[[:space:]]+)?(SUPABASE_SERVICE_ROLE_KEY|SUPABASE_DB_PASSWORD|SUPABASE_DB_URL_POOLER|SMTP_PASSWORD|WORKER_SECRET|OPS_SECRET|BACKUP_ENCRYPTION_KEY|SUPABASE_ACCESS_TOKEN)[[:space:]]*=[[:space:]]*["'"'"']?[^[:space:]"'"'"'$<]{8,}'
   ["Mot de passe d'application Gmail"]='(SMTP_PASS(WORD)?|smtp_pass(word)?)[^=:]*[=:][[:space:]]*["'"'"']?[a-z]{4}[[:space:]]?[a-z]{4}[[:space:]]?[a-z]{4}[[:space:]]?[a-z]{4}'
 )
 

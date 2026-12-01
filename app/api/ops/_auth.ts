@@ -15,7 +15,7 @@ export function bearerValide(request: Request, secret: string | undefined): bool
   return timingSafeEqual(a, b) && recu.length > 0;
 }
 
-/** Garde des routes /api/ops/* (n8n) : renvoie une réponse 401, ou null si l'appel est autorisé. */
+/** Garde des routes /api/ops/* (sante, stats, inviter-pro) : renvoie une réponse 401, ou null si l'appel est autorisé. */
 export function refuserSansOpsSecret(request: Request): NextResponse | null {
   if (bearerValide(request, process.env.OPS_SECRET)) return null;
   return NextResponse.json({ erreur: "Non autorisé." }, { status: 401 });

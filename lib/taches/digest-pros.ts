@@ -6,7 +6,7 @@ import type { Gestionnaire } from "@/lib/taches/types";
 /**
  * Tâche `digest_pros` : résumé quotidien, choisi par le pro (case « résumé quotidien »).
  * Contenu : les projets des dernières 24 h dont l'auteur partage un domaine
- * avec le pro, du plus récent au plus ancien (aucun tri algorithmique, L2.4).
+ * avec le pro, du plus récent au plus ancien (aucun tri algorithmique, règle L2).
  */
 export const gestionnaireDigestPros: Gestionnaire = {
   async executer(tache, { admin, maintenant }) {
@@ -37,7 +37,7 @@ export const gestionnaireDigestPros: Gestionnaire = {
         return auteur && !auteur.profil_masque && auteur.domaines.some((d) => domaines.has(d));
       })
       .slice(0, 15)
-      .map((p) => ({ titre: p.titre as string, url: `${SITE_URL}/p/${p.id}` }));
+      .map((p) => ({ titre: p.titre as string, url: `${SITE_URL}/projet/${p.id}` }));
 
     if (retenus.length === 0) return "aucun nouveau projet";
 

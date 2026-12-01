@@ -157,5 +157,5 @@ export async function terminerInscription(
   }
 
   (await cookies()).delete(COOKIE_CODE_ECOLE);
-  redirect(`/u/${d.pseudo}?bienvenue=1`);
+  redirect(`/in/${d.pseudo}?bienvenue=1`);
 }

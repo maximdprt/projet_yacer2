@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Pages qui exigent une connexion (groupe (app) et espace école).
 const PREFIXES_PROTEGES = [
-  "/fil", "/publier", "/profil", "/talents", "/messages",
+  "/fil", "/reseau", "/profil", "/talents", "/messagerie",
   "/notifications", "/reglages", "/demandes", "/ecole", "/recherche",
 ];
 

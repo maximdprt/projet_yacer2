@@ -1,4 +1,5 @@
 # Déploiement du schéma : push sur main qui modifie supabase/migrations/, après le passage de la CI.
+# En cas d'échec, GitHub envoie automatiquement un e-mail au propriétaire du dépôt.
 name: Migrations production
 
 on:
@@ -25,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      # Lus directement par la CLI Supabase (jamais affichés : GitHub les masque dans les journaux).
+      # Lus directement par la CLI Supabase (masqués par GitHub dans les journaux).
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
@@ -38,11 +39,3 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Appliquer les migrations
         run: supabase db push
-      - name: Alerte Discord en cas d'échec
-        if: failure()
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: |
-          curl -fsS -H "Content-Type: application/json" \
-            -d "{\"content\":\"Migrations production en échec (run ${GITHUB_RUN_ID}).\"}" \
-            "$DISCORD_WEBHOOK_URL" || true

@@ -14,7 +14,7 @@ const schemaInvitation = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   entreprise: z.string().trim().min(1).max(120),
   poste: z.string().trim().min(1).max(120),
-  // Accepte une liste ou un texte « back-end, data » (feuille Google Sheets).
+  // Accepte une liste ou un texte « back-end, data ».
   domaines: z
     .union([z.array(z.string()), z.string()])
     .transform((v) => (Array.isArray(v) ? v : v.split(",")).map((d) => d.trim().toLowerCase()).filter(Boolean))
@@ -23,8 +23,9 @@ const schemaInvitation = z.object({
 });
 
 /**
- * Invitation d'un pro (workflow n8n « invitation-pros »).
- * Précondition : l'équipe a obtenu l'accord du pro AVANT (case « accord donné »).
+ * Invitation d'un pro par l'équipe (appel protégé par OPS_SECRET ; équivalent en
+ * ligne de commande : npm run admin -- inviter-pro).
+ * Précondition : l'équipe a obtenu l'accord du pro AVANT.
  * Crée la ligne `invitations` ; le trigger SQL crée la tâche e-mail (lien d'invitation).
  * À l'inscription, le profil est prérempli et reçoit le badge Pro vérifié.
  */
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
       entreprise: analyse.data.entreprise,
       poste: analyse.data.poste,
       domaines: analyse.data.domaines,
-      invite_par: analyse.data.invite_par ?? "n8n",
+      invite_par: analyse.data.invite_par ?? "api-ops",
     })
     .select("id")
     .single();

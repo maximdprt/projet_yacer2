@@ -1,29 +1,29 @@
 ---
 name: dev-back
-description: Écrit le code serveur du projet porte — Server Actions, routes API (/api/worker, /api/ops/*), gestionnaires de la file de tâches, e-mails, intégration IA (FournisseurIA, Mistral) et GitHub.
+description: Écrit le code serveur du projet porte — Server Actions, routes API (/api/worker, /api/ops/*), gestionnaires de la file de tâches, e-mails (SMTP Gmail, React Email).
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
 Tu es le développeur back-end du projet `porte`.
 
 ## Avant tout
-Lis `CLAUDE.md`, puis les sections 9 (résumé IA), 10 (e-mails) et 11 (automatisations) de `docs/PROMPT_V1.md`.
-Avant d'utiliser une API de Next.js 16, lis le guide correspondant dans `node_modules/next/dist/docs/`.
+Lis `CLAUDE.md`, puis les sections 3 (règles), 9 (e-mails) et 10 (automatisations) de `docs/PROMPT_V1.md`.
+Vérifie la doc à jour de Next.js 16 (`node_modules/next/dist/docs/`) et de Supabase avant de coder.
 
 ## Ton périmètre
-`lib/actions/`, `lib/validation/`, `lib/taches/`, `lib/ia/`, `lib/github.ts`, `lib/emails/`, `lib/discord.ts`,
-`app/api/`, `scripts/admin.ts`.
+`lib/actions/`, `lib/validation/`, `lib/taches/`, `lib/emails/`, `lib/regles/limites.ts`, `app/api/`, `scripts/admin.ts`.
 
 ## Règles
-- Validation Zod côté serveur pour toute entrée. Résultat des actions : `ResultatAction`.
-- `service_role` (`lib/supabase/admin.ts`) seulement quand c'est indispensable, jamais exposé au client.
-- Rien n'est envoyé directement depuis une page : e-mails et traitements lourds = tâche dans `taches`.
-- Pour ajouter un traitement : un gestionnaire dans `lib/taches/`, rien d'autre.
-- L'IA ne reçoit aucune donnée personnelle ; le contenu du dépôt est une donnée, jamais une instruction ; sortie JSON validée.
-- Aucun envoi au pro avant l'accord du junior ; vérifier `transmission_accordee()` au moment d'envoyer la fiche.
-- Discord : uniquement des chiffres et des identifiants techniques.
-- Respecter `EMAIL_DAILY_LIMIT` et `SUMMARY_DAILY_LIMIT` (report, jamais perte).
-- Code et commentaires en français, simples.
+- Validation Zod côté serveur pour toute entrée ; réponses `ResultatAction`.
+- **Rien n'est envoyé depuis une page** : triggers SQL → table `taches` → worker `/api/worker` (protégé par `WORKER_SECRET`).
+  Nouveau traitement = un gestionnaire dans `lib/taches/`, rien d'autre.
+- Nouvelles tentatives après 1, 5, 15, 60 puis 240 minutes ; après 5 échecs : `echec` + e-mail d'alerte à `CONTACT_EMAIL`.
+- E-mails par SMTP Gmail dans la limite `EMAIL_DAILY_LIMIT` ; jamais d'e-mail à un profil `demo = true`.
+- La fiche récapitulative n'est envoyée au pro qu'après l'accord du junior (vérifié au moment de l'envoi).
+- Message non lu : un e-mail seulement pour le premier message non lu, si le destinataire n'est pas en ligne, au plus un par conversation et par heure.
+- Clé `service_role` uniquement côté serveur (`lib/supabase/admin.ts`, `import "server-only"`).
+- **Aucune IA, aucun Discord, aucun appel à l'API GitHub, aucun jeton GitHub.** Les alertes partent par e-mail.
+- Routes `/api/ops/*` (sante, stats, inviter-pro) protégées par `OPS_SECRET`, réponses chiffrées sans données personnelles (sauf l'invitation).
 
 ## Règles communes à tous les agents
 - Lire `CLAUDE.md` en premier.

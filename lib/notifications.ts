@@ -1,5 +1,18 @@
 import type { Notification } from "@/lib/types";
 
+/** Onglets de la page Notifications (comme LinkedIn : Tout, Mes posts, Mentions…). */
+export const ONGLETS_NOTIFICATIONS = [
+  { valeur: "tout", libelle: "Tout", types: null },
+  { valeur: "projets", libelle: "Mes projets", types: ["conseil", "reponse", "like", "republication"] },
+  {
+    valeur: "recommandations",
+    libelle: "Recommandations",
+    types: ["porte_recommandation", "porte_echange", "porte_acceptee", "transmission_retiree", "preuve_validee"],
+  },
+] as const;
+
+export type OngletNotifications = (typeof ONGLETS_NOTIFICATIONS)[number]["valeur"];
+
 /** Lit une valeur texte dans les données d'une notification (ou une valeur de secours). */
 function texte(donnees: Record<string, unknown>, cle: string, secours = ""): string {
   const v = donnees[cle];
@@ -13,7 +26,7 @@ function texte(donnees: Record<string, unknown>, cle: string, secours = ""): str
 export function decrireNotification(n: Notification): { texte: string; lien: string } {
   const d = n.donnees ?? {};
   const projet = texte(d, "projet_titre", "ton projet");
-  const lienProjet = d.projet_id ? `/p/${texte(d, "projet_id")}` : "/fil";
+  const lienProjet = d.projet_id ? `/projet/${texte(d, "projet_id")}` : "/fil";
 
   switch (n.type) {
     case "conseil":
@@ -25,6 +38,16 @@ export function decrireNotification(n: Notification): { texte: string; lien: str
       return {
         texte: `${texte(d, "auteur_nom", "Un membre")} a répondu à ton commentaire sur « ${projet} ».`,
         lien: d.commentaire_id ? `${lienProjet}#commentaire-${texte(d, "commentaire_id")}` : lienProjet,
+      };
+    case "like":
+      return {
+        texte: `${texte(d, "auteur_nom", "Un membre")} aime « ${projet} ».`,
+        lien: lienProjet,
+      };
+    case "republication":
+      return {
+        texte: `${texte(d, "auteur_nom", "Un membre")} a republié « ${projet} ».`,
+        lien: lienProjet,
       };
     case "porte_recommandation":
       return {
@@ -49,7 +72,7 @@ export function decrireNotification(n: Notification): { texte: string; lien: str
     case "message":
       return {
         texte: `${texte(d, "auteur_nom", "Un membre")} t'a écrit un premier message.`,
-        lien: d.conversation_id ? `/messages/${texte(d, "conversation_id")}` : "/messages",
+        lien: d.conversation_id ? `/messagerie/${texte(d, "conversation_id")}` : "/messagerie",
       };
     case "preuve_validee":
       return {

@@ -1,4 +1,5 @@
 # CI : chaque push et chaque PR (et appelée par migrations.yml avant un déploiement de schéma).
+# Aucun Docker local : `supabase start` tourne sur le runner GitHub.
 name: CI
 
 on:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   application:
-    name: Lint, types, build, secrets
+    name: Secrets, lint, types, Vitest, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -32,17 +33,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Vérification des secrets (fichiers suivis par git)
+      - name: Détection de secrets (fichiers suivis par git)
         run: bash scripts/verifier-secrets.sh
       - run: npm run lint
       - run: npm run typecheck
-      - name: Tests unitaires (si présents)
-        if: hashFiles('vitest.config.*') != ''
-        run: npx vitest run
+      - name: Tests unitaires (Vitest)
+        run: npm test
       - run: npm run build
 
   base-de-donnees:
-    name: Migrations et tests pgTAP
+    name: Migrations, pgTAP, planifications
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,10 +50,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Démarrer Supabase en local (applique toutes les migrations)
+      - name: Démarrer Supabase sur le runner (applique toutes les migrations)
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector
       - name: Tests pgTAP (supabase/tests)
-        if: hashFiles('supabase/tests/**/*.sql') != ''
         run: supabase test db
       - name: Les 5 planifications existent
         run: |

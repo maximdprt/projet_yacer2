@@ -24,22 +24,27 @@ export function peutVoirTalents(profil: { statut: Statut; recrute: boolean } | n
 }
 
 /**
- * Miroir de `peut_ecrire(a, b)` : a peut-il écrire EN PREMIER à b ?
- *  - jamais à soi-même, jamais si la conversation entre eux est bloquée ;
+ * Miroir de `peut_ecrire(a, b)` : a peut-il écrire EN PREMIER à b ? (décision 22)
+ *  - jamais à soi-même, jamais si l'un des deux a bloqué l'autre ;
  *  - un membre en poste peut écrire à un junior « Visible et joignable par les recruteurs » (non masqué) ;
- *  - n'importe qui peut écrire à un membre qui a interagi avec lui (commentaire, like, porte) ;
+ *  - un membre peut écrire à quelqu'un qui a interagi avec lui (commentaire sur ses projets, porte) ;
+ *  - deux membres qui se suivent mutuellement peuvent s'écrire ;
  *  - une conversation déjà ouverte permet toujours de répondre.
  */
 export function peutEcrireEnPremier(params: {
   a: { id: string; statut: Statut };
   b: { id: string; statut: Statut; visible_recruteurs: boolean; profil_masque: boolean };
+  /** b a commenté un projet de a, ou a ouvert une porte vers a. */
   bAInteragiAvecA: boolean;
+  aSuitB: boolean;
+  bSuitA: boolean;
   conversationExistante: boolean;
   bloquee: boolean;
 }): boolean {
-  const { a, b, bAInteragiAvecA, conversationExistante, bloquee } = params;
+  const { a, b, bAInteragiAvecA, aSuitB, bSuitA, conversationExistante, bloquee } = params;
   if (a.id === b.id || bloquee) return false;
   const recruteurVersJuniorVisible =
     a.statut === "en_poste" && b.statut !== "en_poste" && b.visible_recruteurs && !b.profil_masque;
-  return recruteurVersJuniorVisible || bAInteragiAvecA || conversationExistante;
+  const abonnementReciproque = aSuitB && bSuitA;
+  return recruteurVersJuniorVisible || bAInteragiAvecA || abonnementReciproque || conversationExistante;
 }

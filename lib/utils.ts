@@ -64,7 +64,7 @@ export function versListe(texte: string | null | undefined, max = 15): string[] 
     .slice(0, max);
 }
 
-/** Échappe % et _ pour une recherche ILIKE. */
+/** Échappe l'antislash, % et _ pour une recherche ILIKE. */
 export function echapperIlike(texte: string) {
-  return texte.replace(/[\%_]/g, (c) => "\\" + c);
+  return texte.replace(/[\\%_]/g, (c) => "\\" + c);
 }

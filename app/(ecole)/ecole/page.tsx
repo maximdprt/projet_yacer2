@@ -103,7 +103,7 @@ export default async function PageEcole() {
                   {liste.map((e) => (
                     <tr key={e.id} className="border-t border-bordure">
                       <td className="px-4 py-2">
-                        <Link href={`/u/${e.pseudo}`} className="hover:underline">
+                        <Link href={`/in/${e.pseudo}`} className="hover:underline">
                           {e.prenom} {e.nom}
                         </Link>
                       </td>

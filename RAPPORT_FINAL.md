@@ -1,51 +1,51 @@
-# Rapport final — V1 `porte` (code écrit, non déployé)
+# Rapport final — V1 `porte` (nouveau cadrage, code écrit, non déployé)
 
-> État au 2026-12-01. Sur demande du CTO, le code a été écrit **d'un seul trait, sans lancer de tests,
-> d'audit indépendant ni de déploiement**. Seuls contrôles effectués : `tsc --noEmit` (0 erreur),
-> `eslint` (0 problème), résolution des imports internes, et `scripts/verifier-secrets.sh` (aucun secret).
+> État au 2026-12-01. Cadrage suivi : `docs/PROMPT_V1.md` (copie de `PROMPT_V1_FINAL.md`).
+> Sur demande du CTO, le code a été écrit d'un trait **sans boucle de tests, d'audit ni de déploiement**.
+> Contrôles effectués : `tsc --noEmit` (0 erreur), `eslint` (0 problème), scan des secrets (aucun).
+> Les tests demandés par le cadrage (pgTAP, Vitest, Playwright) sont **écrits mais pas lancés**.
 
-## URL de production et comptes de démo
-- **URL de production** : pas encore (déploiement à faire par le CTO, voir les étapes plus bas).
-- **Comptes de démo** (`supabase/seed.sql`, tous `demo = true`, adresses `@demo.example.com` qui ne reçoivent pas d'e-mail) :
-  - juniors : `lea.martin@…`, `chloe.bernard@…`, `malik.diallo@…`, etc. (12) ;
-  - pros vérifiés : `karim.brahimi@…`, `julie.mercier@…`, `olivier.dumas@…`, `fatou.sow@…`, `pierre.lambert@…` ;
-  - admin de l'école démo : `admin.ecole@demo.example.com` (code d'école `DEMO2026`).
-  - Connexion à un compte démo : `npm run admin -- lien-connexion <email>` affiche un lien de connexion à usage unique.
+## URL et comptes de démo
+- **URL de production** : pas encore (voir « Prochaines actions »).
+- **Comptes de démo** (`supabase/seed.sql`, `demo = true`, adresses `@demo.example.com` qui ne reçoivent pas d'e-mail) :
+  12 juniors (`lea.martin@…`, `malik.diallo@…`…), 5 pros vérifiés (`karim.brahimi@…`, `julie.mercier@…`, `olivier.dumas@…`,
+  `fatou.sow@…`, `pierre.lambert@…`), admin d'école `admin.ecole@demo.example.com` (code `DEMO2026`).
+  Connexion : `npm run admin -- lien-connexion <email>` affiche un lien à usage unique.
+- Le seed contient 20 projets (vrais dépôts open source, profils fictifs), commentaires, 3 republications,
+  3 recommandations, 1 échange et **8 conversations** (👍, posts envoyés, carte « Choisir un créneau », non lus).
 
-## Ce qui a été construit
+## Ce qui a été construit (par étape du plan)
 | Étape | Contenu |
 |---|---|
-| 0 | Next.js 16 + Tailwind 4 + composants façon shadcn, design system, `proxy.ts` (session Supabase), clients serveur/navigateur/admin, `CLAUDE.md`, `DECISIONS.md`, `.env.example`, 6 sous-agents `.claude/agents/`, `ci.yml` |
-| 1 | Lien magique (`/connexion`, `/auth/callback`, `/auth/confirm`), `profils` + RLS par colonne, inscription en 3 écrans (invitation pro préremplie, code d'école), `/u/[pseudo]` |
-| 2 | File `taches`, `prendre_taches` (SKIP LOCKED), worker `/api/worker`, pg_cron chaque minute via Vault, alertes Discord, `/api/ops/sante` |
-| 3 | Projets (publier, modifier, supprimer), `/p/[id]`, aperçu GitHub, vérification en direct du dépôt public |
-| 4 | Résumé IA : `lib/github.ts`, `FournisseurIA` + Mistral, prompt anti-injection, Zod, `journal_ia`, limite quotidienne, choix du junior |
-| 5 | Likes, commentaires (un niveau), badge Pro, triggers de notification, tâche `email` (SMTP Gmail), Signaler + alerte |
-| 6 | Portes : `peut_ouvrir_porte`, Recommander, Proposer un échange, `/demandes`, consentement rédigé par la base, fiche envoyée après accord seulement, retrait tracé |
-| 7 | Profil complet : à propos, compétences, expériences, onglets, CV visible connecté seulement, activité |
-| 8 | Abonnements, fil sur 3 colonnes chronologique, pagination, « Juniors recommandés cette semaine » (règle fixe) |
-| 9 | Talents : `talents()` SQL + `lib/regles/ordre-talents.ts`, deux tris fixes, `/comment-ca-marche` |
-| 10 | Messagerie temps réel, `peut_ecrire`, Bloquer, Signaler, carte « Choisir un créneau » |
-| 11 | Cloche et notifications, préférences, 5 planifications pg_cron, `stats_rat()`, conservation |
-| 12 | Espace école : lien d'invitation, `stats_ecole`, élèves, preuves PDF (bucket privé), validation → `en_alternance` |
-| 13 | Invitations de pros, routes `/api/ops/*` (OPS_SECRET), n8n (docker-compose + 4 workflows JSON) |
-| 14 | `migrations.yml`, `smoke.yml`, `sauvegarde.yml` (chiffrée), `surveillance.yml`, Dependabot, scripts de sauvegarde/restauration |
-| 15 | Recherche, réglages (export JSON, suppression du compte), pages légales, docs RGPD et IA, données de démo |
+| 0 | Next.js 16, Tailwind 4, composants façon shadcn, Framer Motion, emoji-mart, Inter + JetBrains Mono, barre du haut LinkedIn, 6 agents, `ci.yml`, `docs/interface.md` |
+| 1 | Lien magique, `profils` + RLS par colonne, inscription en 3 écrans, protection de `pro_verifie` / `en_alternance` |
+| 2 | File `taches`, `prendre_taches` (SKIP LOCKED), worker, pg_cron chaque minute (Vault), SMTP Gmail, alertes e-mail à `CONTACT_EMAIL`, `/api/ops/sante` |
+| 3 | Projets sans IA ni API GitHub, composeur « Commencer un post », carte de post, carte GitHub façon terminal, `/projet/[id]` |
+| 4 | Likes, commentaires sur un niveau, badge Pro, notifications + e-mails, Signaler + alerte |
+| 5 | Portes : Recommander, Proposer un échange, `/demandes`, consentement rédigé par la base, fiche après accord, confettis |
+| 6 | Messagerie LinkedIn : panneau ancré, 3 fenêtres + bulles, `/messagerie`, temps réel, Presence, « écrit… » (Broadcast), « Vu », réactions, 👍, partage de post, recherche, filtres, archive, sourdine, blocage, envoi optimiste, e-mail selon la règle 7.4 |
+| 7 | Profil `/in/[pseudo]` façon LinkedIn (anneau de statut, « Ouvert à », sections, onglets, formation, expérience), `/profil/modifier` |
+| 8 | Fil 3 colonnes avec republications, Enregistrer, Envoyer, page Réseau, suggestions à règles publiées |
+| 9 | Talents : filtres en pilules, deux tris fixes SQL + TypeScript, aperçu à droite, `/comment-ca-marche` |
+| 10 | Notifications avec onglets, pastilles, préférences ; 5 planifications (worker, digest 17 h, RAT 6 h, relance 9 h, purge 3 h) |
+| 11 | Espace école, preuves PDF (bucket privé), invitations de pros (`/api/ops/inviter-pro`, `npm run admin -- inviter-pro`) |
+| 12 | Barre d'onglets mobile, animations, squelettes, états vides, `prefers-reduced-motion` |
+| 13 | Recherche, réglages (statut en ligne, export, suppression), pages légales, RGPD, démo, workflows GitHub |
 
 ## Résultats de l'audit
-**Non réalisé** (consigne du CTO). L'agent `auditeur` est prêt dans `.claude/agents/auditeur.md`.
+**Non réalisé** (consigne du CTO). Agent prêt : `.claude/agents/auditeur.md`, référence `docs/interface.md`.
 
 ## Limites connues
-- **Rien n'a été exécuté contre une vraie base** : les migrations SQL, le seed et les politiques RLS n'ont jamais tourné. Premier `supabase db push` = premier test.
-- Aucun test pgTAP, Vitest ni Playwright écrit, hormis un smoke test minimal (`tests/smoke/`).
-- `.claude/settings.json` (autorisations + hooks) **n'a pas été écrit** : l'écriture a été refusée en mode automatique. Contenu proposé dans `docs/claude-settings-propose.md`, à créer à la main.
-- Le format exact de l'API Mistral et des exports n8n n'a pas été revérifié en ligne.
-- Mentions légales : éditeur et adresse de l'hébergeur à compléter. Le règlement (UE) 2026/1744 et le décret 2026-168 sont cités d'après le cadrage, à vérifier par un juriste.
-- Vercel Hobby est réservé à un usage non commercial (passage à l'offre payante le jour où on fait payer).
+- **Le schéma n'a jamais tourné** : premier `db push` = premier test des 13 migrations et du seed.
+- `.claude/settings.json` **non écrit** (refusé en mode automatique) : contenu prêt dans `docs/claude-settings-propose.md`.
+- Dépôt `porte-v1` privé avec `main` protégée : non créé (pas d'accès GitHub opérationnel ici ; protection de branche payante sur un dépôt privé GitHub Free).
+- « écrit… » passe par un canal Broadcast public (aucun texte de message n'y transite).
+- Les sélecteurs Playwright supposent des libellés précis (« Commencer un post », « Recommander », « Écrire un message »…), à vérifier au premier lancement.
+- Mentions légales : éditeur et adresse de l'hébergeur à compléter.
 
-## Les 5 prochaines actions recommandées
-1. **Créer le projet Supabase UE** (`eu-west-3`), remplir `.env.local`, puis `npx supabase link` + `npx supabase db push` et corriger les erreurs SQL éventuelles ; exécuter `scripts/configurer-vault.sql` (URL du site + WORKER_SECRET) ; configurer le SMTP Gmail et les gabarits d'Auth.
-2. **Charger la démo** (`supabase/seed.sql` dans l'éditeur SQL), déployer sur Vercel avec les variables, puis dérouler le parcours du RAT à la main avec `npm run admin -- lien-connexion`.
-3. **Lancer l'audit** (agent `auditeur`) et les conseillers de sécurité et de performance de Supabase ; corriger.
-4. **Écrire les tests** prévus par le cadrage : pgTAP par politique RLS, Vitest (égalité de tri SQL/TS, limites), Playwright du parcours du RAT.
-5. **Brancher l'automatisation** : secrets GitHub (`scripts/configurer-secrets.sh`, dont `SUPABASE_DB_URL_POOLER`), protection de `main`, `.claude/settings.json`, n8n (`automations/n8n/README.md`).
+## Les 5 prochaines actions
+1. **Coller dans `.env.local`** : `SMTP_USER`, `SMTP_PASSWORD` (https://myaccount.google.com/apppasswords), `EMAIL_FROM`, `CONTACT_EMAIL`, `SUPABASE_DB_PASSWORD`.
+2. **Relancer Claude Code** dans ce dossier pour charger le serveur MCP Supabase, puis appliquer les migrations, le seed et `scripts/configurer-vault.sql` ; corriger les erreurs SQL ; lancer les conseillers Supabase.
+3. **Déployer sur Vercel** avec les variables (`scripts/configurer-secrets.sh`), configurer Auth (URL de redirection, SMTP Gmail, gabarits `supabase/templates/`).
+4. **Lancer les tests** (`npm test`, `npx supabase test db` en CI, `npm run test:e2e`) puis l'agent `auditeur`, et corriger.
+5. **GitHub** : créer `porte-v1`, secrets Actions (dont `SUPABASE_DB_URL_POOLER`, `PRODUCTION_URL`), créer `.claude/settings.json` à partir de la proposition.

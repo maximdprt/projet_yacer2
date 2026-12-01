@@ -1,33 +1,45 @@
 import Link from "next/link";
-import { DoorOpen } from "lucide-react";
+import { DoorOpen, GraduationCap, Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/avatar";
 import { BadgesMembre } from "@/components/badges-membre";
 import { TYPES_EXPERIENCE } from "@/lib/constantes";
 import { cn, dateCourte, dateRelative, nomComplet } from "@/lib/utils";
-import type { AuteurResume, Experience, Onglet } from "@/lib/types";
+import type { AuteurResume, Experience, Formation, Onglet } from "@/lib/types";
 
-/** Carte de section du profil (titre + contenu). */
+/**
+ * Carte de section du profil (titre + contenu), empilée comme sur LinkedIn.
+ * `lienModifier` affiche le crayon sur son propre profil.
+ */
 export function SectionProfil({
   titre,
   action,
   children,
   id,
+  lienModifier,
 }: {
   titre: string;
   action?: React.ReactNode;
   children: React.ReactNode;
   id?: string;
+  lienModifier?: string | null;
 }) {
   const idTitre = id ? `${id}-titre` : undefined;
   return (
-    <Card className="p-5" aria-labelledby={idTitre}>
+    <Card id={id} className="scroll-mt-20 p-6" aria-labelledby={idTitre}>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id={idTitre} className="text-lg font-medium">
+        <h2 id={idTitre} className="text-xl font-medium">
           {titre}
         </h2>
-        {action}
+        <div className="flex items-center gap-2">
+          {action}
+          {lienModifier && (
+            <Link href={lienModifier} aria-label={`Modifier la section ${titre}`} className="rounded-full p-2 text-texte-doux hover:bg-fond">
+              <Pencil className="h-5 w-5" aria-hidden />
+            </Link>
+          )}
+        </div>
       </div>
       {children}
     </Card>
@@ -37,7 +49,7 @@ export function SectionProfil({
 /** Onglets de rangement des projets (« Tous » + onglets du junior). Navigation par ?onglet=. */
 export function BarreOnglets({ pseudo, onglets, actif }: { pseudo: string; onglets: Onglet[]; actif: string | null }) {
   if (onglets.length === 0) return null;
-  const lien = (id: string | null) => (id ? `/u/${pseudo}?onglet=${id}#projets` : `/u/${pseudo}#projets`);
+  const lien = (id: string | null) => (id ? `/in/${pseudo}?onglet=${id}#projets` : `/in/${pseudo}#projets`);
   return (
     <nav aria-label="Onglets des projets" className="mb-4 flex flex-wrap gap-2">
       {[{ id: null, nom: "Tous" }, ...onglets].map((o) => (
@@ -77,7 +89,7 @@ export function ListeExperiences({ experiences }: { experiences: Experience[] })
           {e.stack.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {e.stack.map((s) => (
-                <Badge key={s} couleur="violet">
+                <Badge key={s} couleur="violet" className="font-mono">
                   {s}
                 </Badge>
               ))}
@@ -105,12 +117,12 @@ export function ListeRecommandations({ recommandations }: { recommandations: Rec
   return (
     <ul className="space-y-4">
       {recommandations.map((r) => (
-        <li key={r.id} className="rounded-[12px] border border-corail/30 bg-corail-clair/40 p-4">
+        <li key={r.id} className="rounded-[16px] border border-corail/30 bg-corail-clair/40 p-4">
           {r.pro && (
             <div className="flex items-start gap-3">
-              <Avatar prenom={r.pro.prenom} nom={r.pro.nom} githubPseudo={r.pro.github_pseudo} taille="sm" />
+              <Avatar prenom={r.pro.prenom} nom={r.pro.nom} githubPseudo={r.pro.github_pseudo} statut={r.pro.statut} taille="sm" />
               <div className="min-w-0">
-                <Link href={`/u/${r.pro.pseudo}`} className="font-medium hover:underline">
+                <Link href={`/in/${r.pro.pseudo}`} className="font-medium hover:underline">
                   {nomComplet(r.pro)}
                 </Link>
                 <div className="mt-0.5">
@@ -124,7 +136,7 @@ export function ListeRecommandations({ recommandations }: { recommandations: Rec
             <DoorOpen className="h-3.5 w-3.5" aria-hidden />
             Après relecture du projet{" "}
             {r.projet ? (
-              <Link href={`/p/${r.projet.id}`} className="font-medium underline">
+              <Link href={`/projet/${r.projet.id}`} className="font-medium underline">
                 {r.projet.titre}
               </Link>
             ) : (
@@ -162,7 +174,7 @@ export function ListeActivite({
         <>
           A commenté{" "}
           {c.projet ? (
-            <Link href={`/p/${c.projet.id}`} className="font-medium hover:underline">
+            <Link href={`/projet/${c.projet.id}`} className="font-medium hover:underline">
               {c.projet.titre}
             </Link>
           ) : (
@@ -178,7 +190,7 @@ export function ListeActivite({
       contenu: (
         <>
           A publié{" "}
-          <Link href={`/p/${p.id}`} className="font-medium hover:underline">
+          <Link href={`/projet/${p.id}`} className="font-medium hover:underline">
             {p.titre}
           </Link>
         </>
@@ -194,6 +206,31 @@ export function ListeActivite({
       {elements.map((e) => (
         <li key={e.cle}>
           {e.contenu} <span className="text-xs text-texte-doux">· {dateRelative(e.date)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Formation (école, diplôme, dates). */
+export function ListeFormations({ formations }: { formations: Formation[] }) {
+  if (formations.length === 0) return <p className="text-sm text-texte-doux">Aucune formation renseignée.</p>;
+  return (
+    <ul className="divide-y divide-bordure">
+      {formations.map((f) => (
+        <li key={f.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-violet-clair text-violet-texte">
+            <GraduationCap className="h-5 w-5" aria-hidden />
+          </span>
+          <div>
+            <p className="font-medium">{f.ecole_nom}</p>
+            {f.diplome && <p className="text-sm">{f.diplome}</p>}
+            {(f.debut || f.fin) && (
+              <p className="text-xs text-texte-doux">
+                {f.debut ? new Date(f.debut).getFullYear() : "…"} – {f.fin ? new Date(f.fin).getFullYear() : "aujourd'hui"}
+              </p>
+            )}
+          </div>
         </li>
       ))}
     </ul>

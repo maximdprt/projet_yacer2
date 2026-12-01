@@ -24,7 +24,7 @@ export function FormulaireRecommander({ projetId, entrepriseNom }: { projetId: s
   }
 
   return (
-    <form action={action} className="space-y-3 rounded-[12px] border border-corail/40 bg-corail-clair/50 p-4">
+    <form action={action} className="space-y-3 rounded-[16px] border border-corail/40 bg-corail-clair/50 p-4">
       <input type="hidden" name="projet_id" value={projetId} />
       <h3 className="flex items-center gap-2 text-sm font-medium text-corail-texte">
         <DoorOpen className="h-4 w-4" aria-hidden />

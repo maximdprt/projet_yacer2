@@ -1,71 +1,79 @@
-# CLAUDE.md — projet `porte` (V1 du réseau des juniors tech)
+# CLAUDE.md — projet `porte` (V1 du réseau social des juniors tech)
 
-Cadrage complet : `docs/PROMPT_V1.md` (source de vérité). Décisions : `DECISIONS.md`.
+Cadrage : `docs/PROMPT_V1.md` (source de vérité ; l'ancienne version est `docs/PROMPT_V1_ancien.md`, ne plus la suivre).
+Décisions : `DECISIONS.md`. Interface : `docs/interface.md` (équivalence écran par écran avec LinkedIn).
 Nom de l'app pas encore choisi : toujours `APP_NAME` (`lib/config.ts`), affiché « [Nom] ».
 
 ## Stack
-- Next.js 16 (App Router, TypeScript strict, Turbopack). **Lire `node_modules/next/dist/docs/` avant d'utiliser une API Next.**
-  - `middleware` s'appelle désormais `proxy.ts` ; `params`, `searchParams`, `cookies()` sont **asynchrones** (`await`).
-- Tailwind CSS v4 (jetons dans `app/globals.css`), composants maison façon shadcn dans `components/ui/`, icônes Lucide, police Inter.
-- Supabase (UE) : base, Auth (lien magique), Realtime, Storage, pg_cron + pg_net, Vault.
-- Zod 4 (validation serveur), Nodemailer (SMTP Gmail), React Email, Mistral (`fetch`, pas de SDK).
+- Next.js 16 (App Router, TypeScript strict). **Lire `node_modules/next/dist/docs/` avant d'utiliser une API Next.**
+  `proxy.ts` remplace `middleware.ts` ; `params`, `searchParams`, `cookies()` sont **asynchrones**.
+- Tailwind CSS v4 (jetons dans `app/globals.css`), composants façon shadcn (`components/ui/`), Lucide,
+  **Framer Motion** (`MotionConfig reducedMotion="user"` dans `components/fournisseurs/`), **emoji-mart** (vanilla `Picker`),
+  Inter + JetBrains Mono (`font-mono`) pour les éléments tech.
+- Supabase (UE) : base, Auth (lien magique), Realtime (changements, **Presence**, **Broadcast**), Storage, pg_cron + pg_net, Vault.
+- Zod 4, Nodemailer (SMTP Gmail), React Email. Tests : Vitest, pgTAP, Playwright.
 
-## Règles absolues (résumé — détail section 3 du cadrage)
+## Règles absolues (détail : section 3 du cadrage)
+- **Aucune IA dans l'app.** Pas de Discord, pas de n8n, pas de jeton ni d'appel à l'API GitHub : GitHub = des liens,
+  on vérifie seulement le format `https://github.com/<owner>/<repo>`.
+- Alertes de l'équipe = e-mail à `CONTACT_EMAIL` (par la file de tâches).
 - RLS sur chaque table. Clé `service_role` uniquement côté serveur (`lib/supabase/admin.ts`, `import "server-only"`).
-- Jamais de secret commité ni affiché. Les secrets vivent dans `.env.local`, Vercel, GitHub Actions, Supabase Vault.
-- Aucun envoi au clic du pro (L1) : la transmission passe par `repondre_transmission()` après accord du junior.
-- Aucune IA pour trier, noter, filtrer ou choisir des juniors (L2). L'IA fait UN résumé descriptif du dépôt.
-- L'IA ne reçoit aucune donnée personnelle : contenu du dépôt public + « Ce que j'ai fait moi-même » seulement.
-- Gratuit pour le junior, aucun boost, aucun paiement aux pros (L3). Filtres professionnels uniquement.
-- Textes utilisateur affichés en texte brut (`whitespace-pre-wrap`), jamais `dangerouslySetInnerHTML`.
-- Bouton « Signaler » partout (`components/signaler.tsx`).
-- Sous chaque champ libre : `<RappelSensible />` (« N'indique pas de données sensibles. »).
+- Jamais de secret commité ni affiché.
+- Aucun envoi au clic du pro : la transmission passe par `repondre_transmission()` après accord du junior.
+- Gratuit pour le junior, aucun boost, aucun paiement aux pros. Filtres professionnels uniquement.
+- Textes utilisateur en texte brut (`whitespace-pre-wrap`), jamais `dangerouslySetInnerHTML`.
+- Bouton Signaler sur posts, commentaires, profils, messages (`components/signaler.tsx`).
 
 ## Conventions de code
-- Code et commentaires **en français**, simples et lisibles (le CTO doit pouvoir l'expliquer au jury).
-- Noms SQL en français sans accents. Migrations : `supabase/migrations/2026120100XX00_etapeNN_*.sql`.
-- Lectures : Server Components avec `creerClientServeur()` (`lib/supabase/serveur.ts`).
-- Écritures : Server Actions dans `lib/actions/*.ts` (`"use server"`), validées par Zod (`lib/validation/`),
-  renvoyant `ResultatAction` (`lib/types.ts`), puis `revalidatePath`.
-- Temps réel et petites interactions : composants client avec `creerClientNavigateur()`.
-- Formulaires client : `useActionState` (React 19) ou `useTransition` + action.
-- Profils : ne jamais faire `select("*")` sur `profils` (droits par colonne). Utiliser `SELECT_AUTEUR`
-  (`lib/requetes.ts`), la vue `profils_publics`, ou `rpc("mon_profil")` pour soi. CV : `rpc("cv_url_de")`.
-- Projets en carte : `SELECT_PROJET` + `completerProjets()` → `ProjetAvecAuteur`.
-- Rien n'est envoyé directement depuis une page : e-mails et traitements lourds = triggers SQL → table `taches` → worker.
-- Pas de nouvelle dépendance sans raison notée dans `DECISIONS.md`.
+- Code et commentaires **en français**, simples (le CTO doit pouvoir l'expliquer au jury).
+- SQL en français sans accents ; migrations `supabase/migrations/2026120100XX00_etapeNN_*.sql` (étapes du cadrage).
+- Lectures : Server Components + `creerClientServeur()`. Écritures : Server Actions `lib/actions/*.ts` (`"use server"`),
+  Zod (`lib/validation/`), retour `ResultatAction` (`lib/types.ts`), puis `revalidatePath`.
+- Temps réel : composants client + `creerClientNavigateur()` ; utilitaires dans `lib/realtime/`.
+- Profils : jamais `select("*")` sur `profils` (droits par colonne). `SELECT_AUTEUR` (`lib/requetes.ts`), vue
+  `profils_publics`, ou `rpc("mon_profil")`. CV : `rpc("cv_url_de")`.
+- Posts : `SELECT_PROJET` + `completerProjets()` → `ProjetAvecAuteur` (compteurs, aime, enregistre, republie).
+- Rien n'est envoyé depuis une page : triggers SQL → table `taches` → worker `/api/worker`.
+- Pas de nouvelle dépendance sans ligne dans `DECISIONS.md`.
 
-## Design system (section 7 du cadrage)
-- Fond `bg-fond`, cartes `Card` (blanches, 12 px, bordure fine). Colonnes : gauche 225 px, centre ~560 px, droite 300 px ; une colonne sur mobile.
-- Couleurs : `violet` (principale), `corail` (recommandation), `vert` (échange, succès), `ambre` (badge Pro), `rose` (accents),
-  chacune avec `-clair` (fond) et `-texte` (texte sur fond clair). Texte sur fond coloré = teinte `-texte` (contraste AA).
-- Inter 400/500, majuscule au premier mot seulement, pilules pour tags et badges, pas de dégradés, pas de mode sombre.
-- Accessibilité : focus visible, libellés, `aria-*`, navigation clavier.
+## Interface (section 6 du cadrage)
+- Structure LinkedIn : un utilisateur de LinkedIn trouve chaque chose au même endroit sans réfléchir.
+- Fond `bg-fond` (#F4F2EE), cartes `Card` blanches à 16 px. Colonnes du fil : 225 / ~555 / 300 px ; mobile : une colonne
+  + barre d'onglets en bas (`components/layout/barre-onglets-mobile.tsx`).
+- Avatar (`components/avatar.tsx`) : `statut` → anneau (violet en recherche, vert d'eau en alternance, ambre pro),
+  `presence` → point vert (en ligne) ou anneau vert (actif < 15 min).
+- Couleurs : `violet`, `corail` (recommandation), `vert` (échange, succès), `ambre` (pro), `rose` (accents), chacune
+  `-clair` / `-texte` ; `terminal*` pour la carte GitHub ; `alerte` pour les pastilles. Texte sur fond coloré = `-texte`.
+- Micro-animations Framer Motion, toasts (`useToast()` de `components/ui/toast.tsx`), squelettes (`.squelette`),
+  états vides encourageants. Pas de stories, pas de défilement infini (« Voir plus »). AA, focus visible, clavier.
 
-## Carte des fichiers
-- `supabase/migrations/` schéma complet (étapes 1 à 15), `supabase/seed.sql` démo (`demo = true`).
-- `lib/` : `config.ts`, `types.ts`, `constantes.ts`, `utils.ts`, `auth.ts` (`exigerProfil`, `getMonProfil`),
-  `requetes.ts`, `supabase/`, `actions/`, `validation/`, `regles/` (fonctions pures), `taches/` (un gestionnaire
-  par type), `ia/` (`FournisseurIA` + `mistral.ts`), `github.ts`, `emails/`, `discord.ts`, `notifications.ts`.
-- `app/(public)` accueil, `/u/[pseudo]`, `/p/[id]`, pages légales · `app/(auth)` connexion, inscription, `/auth/callback`
-  · `app/(app)` fil, publier, profil, talents, messages, notifications, reglages, demandes, recherche
-  · `app/(ecole)/ecole` · `app/api/worker` · `app/api/ops/*` (protégées par `OPS_SECRET`).
-- Composants partagés : `components/ui/*`, `avatar.tsx`, `badges-membre.tsx`, `signaler.tsx`, `bouton-suivre.tsx`,
-  `projets/carte-post.tsx`, `messagerie/bouton-ecrire.tsx`, `notifications/cloche.tsx`, `layout/*`.
+## Routes
+`app/(public)` : `/`, `/in/[pseudo]`, `/projet/[id]`, `/rejoindre/[code]`, pages légales ·
+`app/(auth)` : `/connexion`, `/inscription`, `/auth/callback`, `/auth/confirm` ·
+`app/(app)` : `/fil`, `/reseau`, `/talents`, `/messagerie`, `/notifications`, `/demandes`, `/reglages`, `/profil/modifier`, `/recherche` ·
+`app/(ecole)/ecole` · `app/api/worker` · `app/api/ops/{sante,stats,inviter-pro}` (OPS_SECRET) · `app/api/export`.
 
-## Fonctions SQL utiles (appel `supabase.rpc`)
-`mon_profil`, `cv_url_de(p)`, `rejoindre_ecole(p_code)`, `marquer_activite`, `fil(p_limite, p_decalage)`,
-`juniors_recommandes_semaine`, `pros_a_suivre`, `annonces_alternance`, `peut_ouvrir_porte(p_pro, p_projet)`,
-`texte_consentement(p_porte)`, `repondre_transmission(p_porte, p_accorde)`, `talents(p_filtres, p_tri, p_limite, p_decalage)`,
-`peut_ecrire(a, b)`, `demarrer_conversation(p_dest, p_contenu)`, `stats_ecole(p_ecole)`, `eleves_ecole(p_ecole)`,
-`code_invitation_ecole(e)`, `valider_preuve(p_preuve, p_valider)`, `repondre_annonce(p_preuve, p_accepte)`,
-`exporter_mes_donnees`. Service role seulement : `prendre_taches(n)`, `stats_rat`, `sante_file`,
-`purger_conservation`, `prevenir_inactivite`, `nb_resumes_aujourdhui`, `transmission_accordee`, `purger_demo`.
+## Composants partagés (contrats)
+`CartePost({ projet, moi, republiePar?, suitAuteur? })` (`components/post/carte-post.tsx`) ·
+`CarteGithub({ url, compacte? })` (`components/post/carte-github.tsx`) ·
+`BoutonSuivre({ suiviId, suitDeja, connecte })` (`components/bouton-suivre.tsx`) ·
+`BoutonSignaler({ cibleType, cibleId, className })` (`components/signaler.tsx`) ·
+`BoutonMessage({ destId, peutEcrire })` (`components/messagerie/bouton-message.tsx`, ouvre une fenêtre ancrée) ·
+`PanneauMessagerie({ moi })` (`components/messagerie/panneau-ancre.tsx`) · `Cloche({ profilId, nonLues })`.
+
+## Fonctions SQL (appel `supabase.rpc`)
+`mon_profil`, `cv_url_de`, `rejoindre_ecole`, `marquer_activite`, `marquer_en_ligne`, `presences(p_ids)`, `compter_vue_profil`,
+`fil(p_limite, p_decalage)` → (projet_id, republie_par, republication_commentaire, date_fil), `juniors_recommandes_semaine`,
+`suggestions_reseau(p_limite)`, `peut_ouvrir_porte`, `texte_consentement`, `repondre_transmission`, `talents`,
+`peut_ecrire(a, b)`, `ouvrir_ou_trouver_conversation(a, b)`, `contacts_possibles(p_recherche)`, `nb_conversations_non_lues`,
+vue `conversations_liste`, `stats_ecole`, `eleves_ecole`, `code_invitation_ecole`, `valider_preuve`, `repondre_annonce`,
+`annonces_alternance`, `exporter_mes_donnees`. Service role : `prendre_taches`, `stats_rat`, `sante_file`,
+`purger_conservation`, `prevenir_inactivite`, `transmission_accordee`, `expirer_invitations`, `purger_demo`.
 
 ## Commandes
-`npm run dev` · `npm run lint` · `npm run typecheck` · `npm run admin -- <commande>` · `npm run demo:purge`
-· `npx supabase db push` (migrations) · `npx supabase test db` (pgTAP, quand Docker est disponible).
+`npm run dev` · `lint` · `typecheck` · `test` (Vitest) · `npm run admin -- <commande>` · `demo:purge` ·
+`npx supabase db push` · `npx supabase test db` (en CI, pas de Docker local).
 
 ## Agents (`.claude/agents/`)
-architecte-bdd, dev-back, dev-front, testeur, auditeur (lecture seule, indépendant), ops.
-Chacun lit ce fichier d'abord, n'affiche ni ne commite aucun secret, et note ses décisions dans `DECISIONS.md`.
+architecte-bdd, dev-back, dev-front, testeur, auditeur (lecture seule, indépendant), ops. Chacun lit ce fichier
+d'abord, n'affiche ni ne commite aucun secret, et note ses décisions dans `DECISIONS.md`.

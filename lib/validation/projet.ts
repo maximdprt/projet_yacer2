@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { caseCochee, listeTags, texteFacultatif, urlGithub, urlHttpsFacultative, uuidFacultatif } from "./commun";
+import { listeTags, texteFacultatif, urlGithub, urlHttpsFacultative, uuidFacultatif } from "./commun";
 
 // Validation d'un projet (= un post). Les longueurs reprennent les contraintes SQL.
 export const schemaProjet = z.object({
@@ -11,9 +11,7 @@ export const schemaProjet = z.object({
   fait_moi_meme: texteFacultatif(1500),
   a_relire: texteFacultatif(1500),
   construit_avec: z.enum(["sans_ia", "avec_ia", "les_deux"], { message: "Indique comment tu l'as construit." }),
-  usage_ia: texteFacultatif(1500),
   onglet_id: uuidFacultatif,
-  resume_active: caseCochee,
 });
 
 export type EntreeProjet = z.infer<typeof schemaProjet>;
@@ -29,9 +27,7 @@ export function lireFormulaireProjet(fd: FormData) {
     fait_moi_meme: fd.get("fait_moi_meme") ?? "",
     a_relire: fd.get("a_relire") ?? "",
     construit_avec: fd.get("construit_avec") ?? "sans_ia",
-    usage_ia: fd.get("usage_ia") ?? "",
     onglet_id: fd.get("onglet_id") ?? "",
-    resume_active: fd.get("resume_active"),
   };
 }
 
@@ -45,4 +41,10 @@ export const schemaSignalement = z.object({
   cible_type: z.enum(["projet", "commentaire", "profil", "message", "conversation"]),
   cible_id: z.string().uuid("Cible invalide."),
   raison: z.string().trim().min(3, "Explique en quelques mots (3 caractères minimum).").max(1000, "1 000 caractères maximum."),
+});
+
+/** Republication (commentaire facultatif, 1 000 caractères max). */
+export const schemaRepublication = z.object({
+  projet_id: z.string().uuid("Projet invalide."),
+  commentaire: texteFacultatif(1000),
 });

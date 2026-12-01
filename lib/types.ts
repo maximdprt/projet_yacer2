@@ -4,7 +4,6 @@
 
 export type Statut = "en_recherche" | "en_alternance" | "en_poste";
 export type ConstruitAvec = "sans_ia" | "avec_ia" | "les_deux";
-export type ResumeStatut = "desactive" | "en_attente" | "ok" | "indisponible";
 export type TypePorte = "recommandation" | "echange";
 export type StatutPorte = "en_attente" | "acceptee" | "refusee";
 export type CouleurBanniere = "violet" | "corail" | "vert" | "ambre" | "rose";
@@ -51,6 +50,8 @@ export type MonProfil = ProfilPublic & {
   cv_url: string | null;
   visible_recruteurs: boolean;
   profil_masque: boolean;
+  afficher_en_ligne: boolean;
+  vu_en_ligne_at: string | null;
   digest_quotidien: boolean;
   prefs_emails: PrefsEmails;
   regles_acceptees_at: string | null;
@@ -72,13 +73,6 @@ export type AuteurResume = {
   entreprise: { nom: string } | null;
 };
 
-export type ResumeIA = {
-  quoi: string;
-  stack: string[];
-  fait_par_l_etudiant: string;
-  questions: string[];
-};
-
 export type Projet = {
   id: string;
   auteur_id: string;
@@ -91,10 +85,6 @@ export type Projet = {
   fait_moi_meme: string | null;
   a_relire: string | null;
   construit_avec: ConstruitAvec;
-  usage_ia: string | null;
-  resume_active: boolean;
-  resume_ia: ResumeIA | null;
-  resume_statut: ResumeStatut;
   premier_conseil_at: string | null;
   demo: boolean;
   created_at: string;
@@ -106,8 +96,21 @@ export type ProjetAvecAuteur = Projet & {
   auteur: AuteurResume | null;
   nb_likes: number;
   nb_commentaires: number;
+  nb_republications: number;
   /** Le membre connecté a-t-il liké ? */
   aime: boolean;
+  /** Le membre connecté a-t-il enregistré ce post ? */
+  enregistre: boolean;
+  /** Le membre connecté a-t-il republié ce post ? */
+  republie: boolean;
+};
+
+/** Élément du fil : un post, éventuellement republié par un membre suivi. */
+export type ElementFil = {
+  projet: ProjetAvecAuteur;
+  republie_par: { id: string; pseudo: string; prenom: string; nom: string } | null;
+  republication_commentaire: string | null;
+  date_fil: string;
 };
 
 export type Commentaire = {
@@ -171,14 +174,63 @@ export type Notification = {
   created_at: string;
 };
 
+export type TypeMessage = "texte" | "like" | "post" | "echange" | "systeme";
+
 export type Message = {
   id: string;
   conversation_id: string;
   auteur_id: string;
   contenu: string;
+  type: TypeMessage;
+  projet_id: string | null;
   porte_id: string | null;
+  supprime: boolean;
   created_at: string;
-  lu_at: string | null;
+};
+
+export const EMOJIS_REACTION = ["👍", "❤️", "😂", "😮", "👏", "🚀"] as const;
+export type EmojiReaction = (typeof EMOJIS_REACTION)[number];
+
+export type ReactionMessage = {
+  message_id: string;
+  profil_id: string;
+  emoji: EmojiReaction;
+  created_at: string;
+};
+
+/** Ligne de la vue conversations_liste (panneau ancré et page /messagerie). */
+export type LigneConversation = {
+  conversation_id: string;
+  dernier_message_at: string;
+  archivee: boolean;
+  sourdine: boolean;
+  bloque_par_moi: boolean;
+  bloque_par_autre: boolean;
+  dernier_lu_at: string;
+  autre_dernier_lu_at: string;
+  interlocuteur_id: string;
+  interlocuteur_pseudo: string;
+  interlocuteur_prenom: string;
+  interlocuteur_nom: string;
+  interlocuteur_titre: string | null;
+  interlocuteur_github: string | null;
+  interlocuteur_statut: Statut;
+  interlocuteur_recrute: boolean;
+  dernier_message_id: string | null;
+  dernier_type: TypeMessage | null;
+  dernier_auteur_id: string | null;
+  dernier_created_at: string | null;
+  apercu: string;
+  nb_non_lus: number;
+};
+
+export type Formation = {
+  id: string;
+  profil_id: string;
+  ecole_nom: string;
+  diplome: string | null;
+  debut: string | null;
+  fin: string | null;
 };
 
 /** Ligne renvoyée par la fonction SQL talents(). */
@@ -216,7 +268,6 @@ export type Preuve = {
 
 export type TypeTache =
   | "email"
-  | "resume_ia"
   | "digest_pros"
   | "purge_conservation"
   | "alerte_equipe"

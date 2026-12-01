@@ -25,6 +25,12 @@ export function FormulaireVisibilite({ moi }: { moi: MonProfil }) {
         libelle="Profil masqué"
         aide="Ton profil et tes projets disparaissent du fil, de la recherche et de la page Talents. Toi seul les vois encore."
       />
+      <CaseACocher
+        name="afficher_en_ligne"
+        defaultChecked={moi.afficher_en_ligne !== false}
+        libelle="Afficher mon statut en ligne"
+        aide="Les membres avec qui tu discutes voient un point vert quand tu es en ligne. Désactivé, personne ne voit ta présence."
+      />
       <MessageFormulaire erreur={etat && !etat.ok ? etat.erreur : null} succes={etat?.ok ? etat.message : null} />
       <Button type="submit" taille="sm" disabled={enCours}>
         Enregistrer
@@ -37,7 +43,7 @@ const TYPES_EMAILS = [
   ["conseil", "Un nouveau conseil sur un de mes projets"],
   ["reponse", "Une réponse à mon commentaire"],
   ["porte", "Une recommandation, une demande de transmission ou un échange"],
-  ["message", "Le premier message d'une nouvelle conversation"],
+  ["message", "Un message non lu, quand je ne suis pas en ligne (au plus un par conversation et par heure)"],
   ["preuve", "La validation de ma preuve de signature par mon école"],
 ] as const;
 

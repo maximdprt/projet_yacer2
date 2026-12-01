@@ -8,10 +8,11 @@ import type { Tache } from "@/lib/types";
 /**
  * Worker de la file de tâches, appelé chaque minute par pg_cron (pg_net).
  * 1. réserve jusqu'à 10 tâches (prendre_taches, FOR UPDATE SKIP LOCKED) ;
- * 2. exécute chaque gestionnaire, une tâche après l'autre (Mistral : ~1 requête/s) ;
+ * 2. exécute chaque gestionnaire, une tâche après l'autre ;
  * 3. succès → « faite » ; report → « a_faire » plus tard sans consommer d'essai ;
  *    erreur → nouvel essai après 1, 5, 15, 60 puis 240 min ; après 5 échecs →
- *    « echec » + tâche alerte_equipe.
+ *    « echec » + tâche alerte_equipe (e-mail d'alerte à CONTACT_EMAIL).
+ * L'appel chaque minute garde aussi le projet Supabase actif (pas de pause).
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
         continue;
       }
 
-      // 5 échecs : abandon définitif, puis alerte de l'équipe.
+      // 5 échecs : abandon définitif, puis e-mail d'alerte à l'équipe (CONTACT_EMAIL).
       await admin
         .from("taches")
         .update({ statut: "echec", termine_at: new Date().toISOString(), derniere_erreur: message.slice(0, 1000) })
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
       } catch (err) {
         console.error(`[worker] surEchecDefinitif ${tache.id}`, err);
       }
-      // Pas d'alerte sur l'échec d'une alerte (évite une boucle si Discord est en panne).
+      // Pas d'alerte sur l'échec d'une alerte (évite une boucle si l'envoi d'e-mails est en panne).
       if (tache.type !== "alerte_equipe") {
         await admin.from("taches").insert({
           type: "alerte_equipe",

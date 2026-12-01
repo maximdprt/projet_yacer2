@@ -1,4 +1,5 @@
-# Smoke test : après chaque déploiement Vercel réussi, parcours minimal contre l'URL déployée.
+# Smoke test : après chaque déploiement Vercel réussi, parcours du RAT et messagerie
+# contre l'URL déployée. Un échec fait échouer le job, ce qui déclenche l'e-mail de GitHub.
 name: Smoke test
 
 on:
@@ -16,9 +17,12 @@ jobs:
   smoke:
     if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.inputs.url || secrets.PRODUCTION_URL }}
+      # Les comptes de test se connectent par un lien généré côté serveur (jamais de mot de passe).
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,17 +30,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Installer Playwright (pas encore listé dans package.json)
-        run: |
-          npm i --no-save @playwright/test
-          npx playwright install --with-deps chromium
-      - name: Parcours de fumée
-        run: npx playwright test tests/smoke
-      - name: Alerte Discord en cas d'échec
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours du RAT et messagerie
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
         if: failure()
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: |
-          curl -fsS -H "Content-Type: application/json" \
-            -d "{\"content\":\"Smoke test en échec après déploiement (run ${GITHUB_RUN_ID}).\"}" \
-            "$DISCORD_WEBHOOK_URL" || true
+        with:
+          name: rapport-playwright
+          path: playwright-report
+          retention-days: 7

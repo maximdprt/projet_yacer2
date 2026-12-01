@@ -28,8 +28,8 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
 
   return (
     <form action={action} className="space-y-4">
-      <Card className="space-y-4 p-5">
-        <h2 className="text-lg font-medium">Identité</h2>
+      <Card id="identite" className="scroll-mt-20 space-y-4 p-6">
+        <h2 className="text-xl font-medium">Identité</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="prenom">Prénom</Label>
@@ -42,7 +42,7 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
           <div>
             <Label htmlFor="pseudo">Pseudo</Label>
             <Input id="pseudo" name="pseudo" defaultValue={moi.pseudo} maxLength={30} required />
-            <Aide>Adresse publique : /u/{moi.pseudo}</Aide>
+            <Aide>Adresse publique : /in/{moi.pseudo}</Aide>
           </div>
           <div>
             <Label htmlFor="ville">Ville</Label>
@@ -83,8 +83,9 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
         </div>
       </Card>
 
-      <Card className="space-y-4 p-5">
-        <h2 className="text-lg font-medium">À propos et compétences</h2>
+      <Card id="a-propos" className="scroll-mt-20 space-y-4 p-6">
+        <h2 className="text-xl font-medium">Infos et compétences</h2>
+        <span id="competences" className="block scroll-mt-20" aria-hidden />
         <div>
           <Label htmlFor="a_propos">À propos</Label>
           <Textarea id="a_propos" name="a_propos" defaultValue={moi.a_propos ?? ""} maxLength={2000} rows={5} />
@@ -104,8 +105,8 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
         </fieldset>
       </Card>
 
-      <Card className="space-y-4 p-5">
-        <h2 className="text-lg font-medium">Liens</h2>
+      <Card id="liens" className="scroll-mt-20 space-y-4 p-6">
+        <h2 className="text-xl font-medium">Liens</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="github_pseudo">Pseudo GitHub {estPro ? "(facultatif)" : "(obligatoire)"}</Label>
@@ -127,10 +128,10 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
         </div>
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card id="recherche" className="scroll-mt-20 space-y-4 p-6">
         {estPro ? (
           <>
-            <h2 className="text-lg font-medium">Mon poste</h2>
+            <h2 className="text-xl font-medium">Mon poste</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="poste">Poste</Label>
@@ -145,7 +146,7 @@ export function FormulaireProfil({ moi, entrepriseNom }: { moi: MonProfil; entre
           </>
         ) : (
           <>
-            <h2 className="text-lg font-medium">Ce que je recherche</h2>
+            <h2 className="text-xl font-medium">Ce que je recherche</h2>
             <fieldset>
               <legend className="sr-only">Contrats recherchés</legend>
               <div className="flex flex-wrap gap-3">

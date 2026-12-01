@@ -7,6 +7,7 @@ import {
   coche,
   premiereErreur,
   schemaExperience,
+  schemaFormation,
   schemaOnglet,
   schemaProfil,
   texte,
@@ -24,8 +25,8 @@ async function contexte() {
 /** Rafraîchit les pages qui affichent le profil. */
 async function rafraichir(supabase: Awaited<ReturnType<typeof creerClientServeur>>, moiId: string) {
   const { data } = await supabase.from("profils").select("pseudo").eq("id", moiId).maybeSingle();
-  revalidatePath("/profil");
-  if (data?.pseudo) revalidatePath(`/u/${data.pseudo}`);
+  revalidatePath("/profil/modifier");
+  if (data?.pseudo) revalidatePath(`/in/${data.pseudo}`);
 }
 
 // -----------------------------------------------------------------------------
@@ -109,8 +110,8 @@ export async function mettreAJourProfil(_etat: ResultatAction | null, formData: 
     if (error.message.includes("école")) return { ok: false, erreur: "Seule ton école peut déclarer ton alternance." };
     return { ok: false, erreur: "Enregistrement impossible. Vérifie les champs." };
   }
-  revalidatePath("/profil");
-  revalidatePath(`/u/${d.pseudo}`);
+  revalidatePath("/profil/modifier");
+  revalidatePath(`/in/${d.pseudo}`);
   return { ok: true, message: "Profil enregistré." };
 }
 
@@ -200,5 +201,37 @@ export async function supprimerExperience(id: string): Promise<void> {
   const { supabase, moiId } = await contexte();
   if (!moiId) return;
   await supabase.from("experiences").delete().eq("id", id).eq("profil_id", moiId);
+  await rafraichir(supabase, moiId);
+}
+
+// -----------------------------------------------------------------------------
+// Formations
+// -----------------------------------------------------------------------------
+
+/** Crée (sans id) ou modifie (avec id caché) une formation. */
+export async function enregistrerFormation(_etat: ResultatAction | null, formData: FormData): Promise<ResultatAction> {
+  const { supabase, moiId } = await contexte();
+  if (!moiId) return { ok: false, erreur: "Connexion requise." };
+  const resultat = schemaFormation.safeParse({
+    ecole_nom: texte(formData, "ecole_nom"),
+    diplome: texte(formData, "diplome"),
+    debut: texte(formData, "debut"),
+    fin: texte(formData, "fin"),
+  });
+  if (!resultat.success) return { ok: false, erreur: premiereErreur(resultat.error) };
+
+  const id = texte(formData, "id");
+  const { error } = id
+    ? await supabase.from("formations").update(resultat.data).eq("id", id).eq("profil_id", moiId)
+    : await supabase.from("formations").insert({ ...resultat.data, profil_id: moiId });
+  if (error) return { ok: false, erreur: "Enregistrement impossible." };
+  await rafraichir(supabase, moiId);
+  return { ok: true, message: id ? "Formation modifiée." : "Formation ajoutée." };
+}
+
+export async function supprimerFormation(id: string): Promise<void> {
+  const { supabase, moiId } = await contexte();
+  if (!moiId) return;
+  await supabase.from("formations").delete().eq("id", id).eq("profil_id", moiId);
   await rafraichir(supabase, moiId);
 }

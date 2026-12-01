@@ -19,7 +19,7 @@ export function FormulaireEchange({ projetId }: { projetId: string }) {
     return (
       <div role="status" className="rounded-lg bg-vert-clair p-3 text-sm text-vert-texte">
         {etat.message}{" "}
-        <Link href="/messages" className="font-medium underline">
+        <Link href="/messagerie" className="font-medium underline">
           Ouvrir la messagerie
         </Link>
       </div>
@@ -27,7 +27,7 @@ export function FormulaireEchange({ projetId }: { projetId: string }) {
   }
 
   return (
-    <form action={action} className="space-y-3 rounded-[12px] border border-vert/40 bg-vert-clair/50 p-4">
+    <form action={action} className="space-y-3 rounded-[16px] border border-vert/40 bg-vert-clair/50 p-4">
       <input type="hidden" name="projet_id" value={projetId} />
       <h3 className="flex items-center gap-2 text-sm font-medium text-vert-texte">
         <CalendarClock className="h-4 w-4" aria-hidden />

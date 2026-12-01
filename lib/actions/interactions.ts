@@ -25,7 +25,7 @@ export async function basculerLike(projetId: string, aimer: boolean): Promise<Re
     : await supabase.from("likes").delete().eq("projet_id", projetId).eq("profil_id", moi.id);
 
   if (error) return { ok: false, erreur: "Impossible d'enregistrer ton « J'aime »." };
-  revalidatePath(`/p/${projetId}`);
+  revalidatePath(`/projet/${projetId}`);
   return { ok: true };
 }
 
@@ -58,7 +58,7 @@ export async function commenter(_etat: ResultatAction | null, fd: FormData): Pro
     return { ok: false, erreur: "Impossible de publier ton commentaire." };
   }
 
-  revalidatePath(`/p/${analyse.data.projet_id}`);
+  revalidatePath(`/projet/${analyse.data.projet_id}`);
   return { ok: true, message: "Commentaire publié." };
 }
 
@@ -68,7 +68,7 @@ export async function supprimerCommentaire(commentaireId: string, projetId: stri
 
   const { error } = await supabase.from("commentaires").delete().eq("id", commentaireId).eq("auteur_id", moi.id);
   if (error) return { ok: false, erreur: "Impossible de supprimer ce commentaire." };
-  revalidatePath(`/p/${projetId}`);
+  revalidatePath(`/projet/${projetId}`);
   return { ok: true };
 }
 
@@ -86,6 +86,7 @@ export async function basculerSuivi(suiviId: string, suivre: boolean): Promise<R
 
   if (error) return { ok: false, erreur: "Impossible de mettre à jour l'abonnement." };
   revalidatePath("/fil");
+  revalidatePath("/reseau");
   return { ok: true };
 }
 

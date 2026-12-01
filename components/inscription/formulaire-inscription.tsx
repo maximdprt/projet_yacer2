@@ -101,7 +101,7 @@ export function FormulaireInscription({ pre }: { pre: PreRemplissage }) {
               <label
                 key={valeur}
                 className={cn(
-                  "cursor-pointer rounded-[12px] border p-3 text-sm",
+                  "cursor-pointer rounded-[16px] border p-3 text-sm",
                   statut === valeur ? "border-violet bg-violet-clair" : "border-bordure bg-white",
                 )}
               >
@@ -133,7 +133,7 @@ export function FormulaireInscription({ pre }: { pre: PreRemplissage }) {
         <div>
           <Label htmlFor="pseudo">Pseudo (adresse de ton profil)</Label>
           <Input id="pseudo" name="pseudo" maxLength={30} placeholder="camille-dev" />
-          <Aide>Ton profil public sera visible à l&apos;adresse /u/ton-pseudo.</Aide>
+          <Aide>Ton profil public sera visible à l&apos;adresse /in/ton-pseudo.</Aide>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -212,7 +212,7 @@ export function FormulaireInscription({ pre }: { pre: PreRemplissage }) {
           </div>
         </fieldset>
 
-        <div className="space-y-2 rounded-[12px] border border-bordure bg-fond p-3">
+        <div className="space-y-2 rounded-[16px] border border-bordure bg-fond p-3">
           <CaseACocher
             name="accepte_regles"
             libelle={

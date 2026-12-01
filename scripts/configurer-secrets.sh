@@ -2,7 +2,8 @@
 # =============================================================================
 # Pousse les variables de .env.local vers Vercel (production, preview, development)
 # et vers les secrets GitHub Actions, SANS JAMAIS LES AFFICHER.
-# Prérequis : `vercel login` + `vercel link`, `gh auth login`, fichier .env.local rempli.
+# Prérequis : Vercel et GitHub déjà connectés (`vercel link`, `gh`), fichier .env.local rempli.
+# Le script ne fait AUCUNE commande de connexion.
 # Usage : bash scripts/configurer-secrets.sh [--vercel] [--github]   (les deux par défaut)
 # =============================================================================
 set -euo pipefail
@@ -24,15 +25,16 @@ valeur() { grep -E "^$1=" .env.local | head -1 | cut -d= -f2- ; }
 # Variables de l'application (Vercel).
 VARS_VERCEL=(
   NEXT_PUBLIC_APP_NAME NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY
-  SUPABASE_SERVICE_ROLE_KEY IA_FOURNISSEUR MISTRAL_API_KEY MISTRAL_MODEL SUMMARY_DAILY_LIMIT
-  GITHUB_TOKEN SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD EMAIL_FROM EMAIL_DAILY_LIMIT
-  CONTACT_EMAIL DISCORD_WEBHOOK_URL WORKER_SECRET OPS_SECRET
+  SUPABASE_SERVICE_ROLE_KEY SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD EMAIL_FROM EMAIL_DAILY_LIMIT
+  CONTACT_EMAIL WORKER_SECRET OPS_SECRET
 )
 
 # Secrets des GitHub Actions (nom du secret = nom de la variable).
+# SUPABASE_ACCESS_TOKEN et SUPABASE_DB_URL_POOLER ne sont pas dans .env.example :
+# ajoute-les à .env.local le temps de lancer ce script (ou via `gh secret set`).
 VARS_GITHUB=(
   SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF SUPABASE_DB_URL_POOLER
-  DISCORD_WEBHOOK_URL BACKUP_ENCRYPTION_KEY OPS_SECRET SUPABASE_SERVICE_ROLE_KEY
+  BACKUP_ENCRYPTION_KEY OPS_SECRET NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
 )
 
 if [ "$faire_vercel" -eq 1 ]; then
@@ -66,3 +68,7 @@ if [ "$faire_github" -eq 1 ]; then
 fi
 
 echo "Terminé. Aucune valeur n'a été affichée."
+
+# Supabase Vault (URL du site + WORKER_SECRET, lus par pg_cron pour appeler le worker) :
+# exécuter scripts/configurer-vault.sql dans l'éditeur SQL après avoir remplacé les
+# deux valeurs entre chevrons (ne jamais committer le fichier rempli).

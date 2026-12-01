@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { Info, MapPin, Users } from "lucide-react";
 import { exigerProfil } from "@/lib/auth";
 import { creerClientServeur } from "@/lib/supabase/serveur";
 import { peutVoirTalents } from "@/lib/regles/permissions";
@@ -8,9 +8,12 @@ import { REGLES_TALENTS } from "@/lib/regles/ordre-talents";
 import { CONTRATS, DOMAINES } from "@/lib/constantes";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button, styleBouton } from "@/components/ui/button";
-import { Input, Label, Select } from "@/components/ui/champs";
+import { styleBouton } from "@/components/ui/button";
 import { Avatar } from "@/components/avatar";
+import { BadgesMembre } from "@/components/badges-membre";
+import { CarteGithub } from "@/components/post/carte-github";
+import { TagsStack } from "@/components/post/tags";
+import { BoutonMessage } from "@/components/messagerie/bouton-message";
 import { cn, dateCourte, dateRelative, nomComplet } from "@/lib/utils";
 import type { Talent, TriTalents } from "@/lib/types";
 
@@ -26,11 +29,16 @@ type Recherche = {
   stack?: string;
   tri?: string;
   page?: string;
+  selection?: string;
 };
 
+const pilule =
+  "h-8 rounded-full border border-[#8c8c8c] bg-white px-3 text-sm font-medium text-texte-doux hover:bg-fond focus-visible:border-violet";
+
 /**
- * Talents : juniors visibles par les recruteurs, filtres PROFESSIONNELS uniquement,
- * deux tris fixes et affichés. Aucune IA, aucune note (RGPD art. 22).
+ * Talents (équivalent de « Emplois » sur LinkedIn, pour les membres en poste qui recrutent) :
+ * filtres PROFESSIONNELS en pilules en haut, liste de cartes à gauche, aperçu du profil
+ * sélectionné à droite. Deux tris fixes et affichés. Aucune IA, aucune note.
  */
 export default async function PageTalents({ searchParams }: { searchParams: Promise<Recherche> }) {
   const moi = await exigerProfil();
@@ -45,7 +53,7 @@ export default async function PageTalents({ searchParams }: { searchParams: Prom
           {moi.statut !== "en_poste" && " Ton statut actuel ne permet pas d'y accéder."}
         </p>
         {moi.statut === "en_poste" && (
-          <Link href="/profil" className={styleBouton({ variante: "principal", taille: "sm" })}>
+          <Link href="/profil/modifier" className={styleBouton({ variante: "principal", taille: "sm" })}>
             Activer « Je recrute » sur mon profil
           </Link>
         )}
@@ -72,78 +80,87 @@ export default async function PageTalents({ searchParams }: { searchParams: Prom
   const pageSuivante = lignes.length > PAR_PAGE;
   const talents = lignes.slice(0, PAR_PAGE);
 
-  const lienPage = (p: number) => {
+  // Profil sélectionné (aperçu à droite) : par défaut le premier de la liste.
+  const selection = talents.find((t) => t.id === r.selection) ?? talents[0] ?? null;
+
+  let projetsSelection: { id: string; titre: string; github_url: string; stack: string[] }[] = [];
+  let recosSelection: { id: string; message: string; pro: { prenom: string; nom: string; poste: string | null } | null }[] = [];
+  let peutEcrire = false;
+  if (selection) {
+    const [proj, recos, ecrire] = await Promise.all([
+      supabase
+        .from("projets")
+        .select("id, titre, github_url, stack")
+        .eq("auteur_id", selection.id)
+        .order("created_at", { ascending: false })
+        .limit(2),
+      supabase
+        .from("portes")
+        .select("id, message, pro:profils!portes_pro_id_fkey(prenom, nom, poste)")
+        .eq("junior_id", selection.id)
+        .eq("type", "recommandation")
+        .eq("affichee", true)
+        .order("repondu_at", { ascending: false })
+        .limit(2),
+      supabase.rpc("peut_ecrire", { a: moi.id, b: selection.id }),
+    ]);
+    projetsSelection = (proj.data ?? []) as typeof projetsSelection;
+    recosSelection = (recos.data ?? []) as unknown as typeof recosSelection;
+    peutEcrire = ecrire.data === true;
+  }
+
+  const lien = (changements: Record<string, string | null>) => {
     const params = new URLSearchParams({ ...filtres, tri });
-    if (p > 0) params.set("page", String(p));
+    for (const [k, v] of Object.entries(changements)) {
+      if (v === null) params.delete(k);
+      else params.set(k, v);
+    }
     return `/talents?${params.toString()}`;
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-      {/* Filtres professionnels */}
-      <aside aria-label="Filtres">
-        <Card className="p-4">
-          <form method="get" className="space-y-3">
-            <h2 className="text-base font-medium">Filtres</h2>
-            <input type="hidden" name="tri" value={tri} />
-            <div>
-              <Label htmlFor="f-domaine">Domaine</Label>
-              <Select id="f-domaine" name="domaine" defaultValue={filtres.domaine ?? ""}>
-                <option value="">Tous</option>
-                {DOMAINES.map((d) => (
-                  <option key={d.valeur} value={d.valeur}>
-                    {d.libelle}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="f-contrat">Contrat recherché</Label>
-              <Select id="f-contrat" name="contrat" defaultValue={filtres.contrat ?? ""}>
-                <option value="">Tous</option>
-                {CONTRATS.map((c) => (
-                  <option key={c.valeur} value={c.valeur}>
-                    {c.libelle}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="f-ville">Ville</Label>
-              <Input id="f-ville" name="ville" defaultValue={filtres.ville ?? ""} placeholder="Ex. : Lyon" />
-            </div>
-            <div>
-              <Label htmlFor="f-dispo">Disponible avant le</Label>
-              <Input id="f-dispo" name="disponible_avant" type="date" defaultValue={filtres.disponible_avant ?? ""} />
-            </div>
-            <div>
-              <Label htmlFor="f-stack">Stack</Label>
-              <Input id="f-stack" name="stack" defaultValue={filtres.stack ?? ""} placeholder="Ex. : TypeScript" />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" taille="sm">
-                Filtrer
-              </Button>
-              <Link href={`/talents?tri=${tri}`} className={styleBouton({ variante: "fantome", taille: "sm" })}>
-                Réinitialiser
-              </Link>
-            </div>
-          </form>
-        </Card>
-      </aside>
-
-      <section className="min-w-0 space-y-4" aria-labelledby="titre-talents">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 id="titre-talents" className="text-xl font-medium">
-              Talents
-            </h1>
-            <Link href="/comment-ca-marche#talents" className="inline-flex items-center gap-1 text-xs text-violet-texte underline">
-              <Info className="h-3.5 w-3.5" aria-hidden />
-              Comment cette liste est ordonnée
+    <div className="space-y-3 px-0 sm:px-0">
+      {/* Filtres en pilules (professionnels uniquement) */}
+      <Card className="rounded-none border-x-0 p-3 sm:rounded-[16px] sm:border-x">
+        <form method="get" className="flex flex-wrap items-center gap-2" aria-label="Filtres professionnels">
+          <input type="hidden" name="tri" value={tri} />
+          <label className="sr-only" htmlFor="f-domaine">Domaine</label>
+          <select id="f-domaine" name="domaine" defaultValue={filtres.domaine ?? ""} className={pilule}>
+            <option value="">Domaine</option>
+            {DOMAINES.map((d) => (
+              <option key={d.valeur} value={d.valeur}>{d.libelle}</option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="f-contrat">Contrat</label>
+          <select id="f-contrat" name="contrat" defaultValue={filtres.contrat ?? ""} className={pilule}>
+            <option value="">Contrat</option>
+            {CONTRATS.map((c) => (
+              <option key={c.valeur} value={c.valeur}>{c.libelle}</option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="f-ville">Ville</label>
+          <input id="f-ville" name="ville" defaultValue={filtres.ville ?? ""} placeholder="Ville" className={cn(pilule, "w-32")} />
+          <label className="sr-only" htmlFor="f-dispo">Disponible avant le</label>
+          <input
+            id="f-dispo"
+            name="disponible_avant"
+            type="date"
+            defaultValue={filtres.disponible_avant ?? ""}
+            title="Disponible avant le"
+            className={pilule}
+          />
+          <label className="sr-only" htmlFor="f-stack">Stack</label>
+          <input id="f-stack" name="stack" defaultValue={filtres.stack ?? ""} placeholder="Stack" className={cn(pilule, "w-32 font-mono")} />
+          <button type="submit" className="h-8 rounded-full bg-vert-texte px-4 text-sm font-medium text-white hover:bg-[#063b30]">
+            Filtrer
+          </button>
+          {Object.keys(filtres).length > 0 && (
+            <Link href={`/talents?tri=${tri}`} className="text-sm font-medium text-texte-doux hover:underline">
+              Réinitialiser
             </Link>
-          </div>
-          <nav aria-label="Tri" className="flex gap-1 rounded-full border border-bordure bg-white p-1 text-sm">
+          )}
+          <span className="mx-1 hidden h-6 w-px bg-bordure sm:block" aria-hidden />
+          <nav aria-label="Tri" className="flex gap-1">
             {(
               [
                 { v: "recents", l: "Plus récents" },
@@ -152,94 +169,183 @@ export default async function PageTalents({ searchParams }: { searchParams: Prom
             ).map((o) => (
               <Link
                 key={o.v}
-                href={`/talents?${new URLSearchParams({ ...filtres, tri: o.v }).toString()}`}
+                href={lien({ tri: o.v, page: null, selection: null })}
                 aria-current={tri === o.v ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3 py-1 font-medium",
-                  tri === o.v ? "bg-violet text-white" : "text-texte-doux hover:bg-fond",
+                  "inline-flex h-8 items-center rounded-full px-3 text-sm font-medium",
+                  tri === o.v ? "bg-vert-texte text-white" : "border border-[#8c8c8c] text-texte-doux hover:bg-fond",
                 )}
               >
                 {o.l}
               </Link>
             ))}
           </nav>
-        </div>
+        </form>
+      </Card>
 
-        <p className="rounded-lg bg-violet-clair px-3 py-2 text-xs text-violet-texte">
-          {tri === "recents" ? REGLES_TALENTS.recents : REGLES_TALENTS.recommandes} {REGLES_TALENTS.sansIA}
-        </p>
-
-        {talents.length === 0 && (
-          <Card className="p-6 text-center text-sm text-texte-doux">Aucun junior ne correspond à ces filtres.</Card>
-        )}
-
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {talents.map((t) => (
-            <li key={t.id}>
-              <Card className="h-full space-y-2 p-4">
-                <div className="flex items-start gap-3">
-                  <Avatar prenom={t.prenom} nom={t.nom} githubPseudo={t.github_pseudo} />
-                  <div className="min-w-0">
-                    <Link href={`/u/${t.pseudo}`} className="font-medium hover:underline">
-                      {nomComplet(t)}
-                    </Link>
-                    {t.titre && <p className="truncate text-xs text-texte-doux">{t.titre}</p>}
-                    <p className="text-xs text-texte-doux">{[t.ville, t.ecole_nom].filter(Boolean).join(" · ")}</p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {t.recherche_contrats.map((c) => (
-                    <Badge key={c} couleur="vert">
-                      {CONTRATS.find((x) => x.valeur === c)?.libelle ?? c}
-                    </Badge>
-                  ))}
-                  {t.competences.slice(0, 6).map((c) => (
-                    <Badge key={c} couleur="violet">
-                      {c}
-                    </Badge>
-                  ))}
-                </div>
-                {/* Éléments du tri, affichés tels quels */}
-                <dl className="grid grid-cols-3 gap-2 border-t border-bordure pt-2 text-xs">
-                  <div>
-                    <dt className="text-texte-doux">Recommandations affichées</dt>
-                    <dd className={cn("font-medium", tri === "recommandes" && "text-corail-texte")}>{t.nb_recommandations}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-texte-doux">Dernière activité</dt>
-                    <dd className={cn("font-medium", tri === "recents" && "text-violet-texte")}>{dateRelative(t.derniere_activite_at)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-texte-doux">Inscription</dt>
-                    <dd className="font-medium">{dateCourte(t.created_at)}</dd>
-                  </div>
-                </dl>
-                {t.disponibilite && <p className="text-xs text-texte-doux">Disponible à partir du {dateCourte(t.disponibilite)}</p>}
-              </Card>
-            </li>
-          ))}
-        </ul>
-
-        {(page > 0 || pageSuivante) && (
-          <nav aria-label="Pagination" className="flex items-center justify-between">
-            {page > 0 ? (
-              <Link href={lienPage(page - 1)} className={styleBouton({ variante: "secondaire", taille: "sm" })}>
-                Précédent
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+        {/* Liste à gauche */}
+        <Card className="overflow-hidden rounded-none border-x-0 sm:rounded-[16px] sm:border-x">
+          <div className="border-b border-bordure px-4 py-3">
+            <h1 className="text-base font-medium">Juniors qui cherchent une alternance</h1>
+            <p className="text-xs text-texte-doux">
+              {tri === "recents" ? REGLES_TALENTS.recents : REGLES_TALENTS.recommandes}{" "}
+              <Link href="/comment-ca-marche#talents" className="inline-flex items-center gap-0.5 text-violet-texte underline">
+                <Info className="h-3 w-3" aria-hidden />
+                Comment cette liste est ordonnée
               </Link>
-            ) : (
-              <span />
-            )}
-            <span className="text-xs text-texte-doux">Page {page + 1}</span>
-            {pageSuivante ? (
-              <Link href={lienPage(page + 1)} className={styleBouton({ variante: "secondaire", taille: "sm" })}>
-                Suivant
-              </Link>
-            ) : (
-              <span />
-            )}
-          </nav>
+            </p>
+          </div>
+
+          {talents.length === 0 && (
+            <div className="space-y-2 p-8 text-center">
+              <Users className="mx-auto h-10 w-10 text-violet" aria-hidden />
+              <p className="text-sm text-texte-doux">Aucun junior ne correspond à ces filtres. Élargis ta recherche.</p>
+            </div>
+          )}
+
+          <ul className="divide-y divide-bordure">
+            {talents.map((t) => {
+              const actif = selection?.id === t.id;
+              return (
+                <li key={t.id}>
+                  <Link
+                    href={lien({ selection: t.id, page: page > 0 ? String(page) : null })}
+                    scroll={false}
+                    aria-current={actif ? "true" : undefined}
+                    className={cn(
+                      "flex gap-3 border-l-4 px-4 py-3 hover:bg-fond",
+                      actif ? "border-vert bg-vert-clair/40" : "border-transparent",
+                    )}
+                  >
+                    <Avatar prenom={t.prenom} nom={t.nom} githubPseudo={t.github_pseudo} statut="en_recherche" />
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("font-medium", actif && "text-vert-texte")}>{nomComplet(t)}</p>
+                      {t.titre && <p className="truncate text-sm text-texte">{t.titre}</p>}
+                      <p className="truncate text-xs text-texte-doux">{[t.ville, t.ecole_nom].filter(Boolean).join(" · ")}</p>
+                      {/* Éléments du tri, affichés tels quels */}
+                      <p className="mt-1 text-xs text-texte-doux">
+                        <span className={cn(tri === "recommandes" && "font-medium text-corail-texte")}>
+                          {t.nb_recommandations} recommandation{t.nb_recommandations > 1 ? "s" : ""} affichée{t.nb_recommandations > 1 ? "s" : ""}
+                        </span>
+                        {" · "}
+                        <span className={cn(tri === "recents" && "font-medium text-violet-texte")}>
+                          actif {dateRelative(t.derniere_activite_at)}
+                        </span>
+                        {" · "}inscrit le {dateCourte(t.created_at)}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {(page > 0 || pageSuivante) && (
+            <nav aria-label="Pagination" className="flex items-center justify-between border-t border-bordure px-4 py-3">
+              {page > 0 ? (
+                <Link href={lien({ page: page - 1 > 0 ? String(page - 1) : null, selection: null })} className={styleBouton({ variante: "secondaire", taille: "sm" })}>
+                  Précédent
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="text-xs text-texte-doux">Page {page + 1}</span>
+              {pageSuivante ? (
+                <Link href={lien({ page: String(page + 1), selection: null })} className={styleBouton({ variante: "secondaire", taille: "sm" })}>
+                  Voir plus
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
+        </Card>
+
+        {/* Aperçu du profil sélectionné à droite */}
+        {selection && (
+          <Card className="h-fit overflow-hidden rounded-none border-x-0 sm:rounded-[16px] sm:border-x lg:sticky lg:top-[68px]">
+            <div className="h-16 bg-violet-clair" aria-hidden />
+            <div className="space-y-4 px-5 pb-5">
+              <div className="-mt-10 flex items-end justify-between gap-3">
+                <Avatar prenom={selection.prenom} nom={selection.nom} githubPseudo={selection.github_pseudo} statut="en_recherche" taille="lg" />
+                <div className="flex gap-2 pb-1">
+                  <BoutonMessage destId={selection.id} peutEcrire={peutEcrire} />
+                  <Link href={`/in/${selection.pseudo}`} className={styleBouton({ variante: "secondaire", taille: "sm" })}>
+                    Voir le profil
+                  </Link>
+                </div>
+              </div>
+              <div>
+                <h2 className="text-xl font-medium">{nomComplet(selection)}</h2>
+                {selection.titre && <p className="text-sm">{selection.titre}</p>}
+                <p className="mt-1 flex items-center gap-1 text-xs text-texte-doux">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden />
+                  {[selection.ville, selection.ecole_nom].filter(Boolean).join(" · ") || "Ville non renseignée"}
+                </p>
+                <div className="mt-2">
+                  <BadgesMembre membre={{ statut: "en_recherche", pro_verifie: false, recrute: false, poste: null }} />
+                </div>
+              </div>
+
+              {/* Encadré « Ouvert à » */}
+              <div className="rounded-[12px] bg-vert-clair p-3 text-sm text-vert-texte">
+                <p className="font-medium">Ouvert à</p>
+                <p>
+                  {selection.recherche_contrats.map((c) => CONTRATS.find((x) => x.valeur === c)?.libelle ?? c).join(", ") || "Non précisé"}
+                  {selection.domaines.length > 0 &&
+                    ` · ${selection.domaines.map((d) => DOMAINES.find((x) => x.valeur === d)?.libelle ?? d).join(", ")}`}
+                </p>
+                {selection.disponibilite && <p className="text-xs">Disponible à partir du {dateCourte(selection.disponibilite)}</p>}
+              </div>
+
+              {selection.competences.length > 0 && (
+                <section>
+                  <h3 className="mb-1.5 text-sm font-medium">Compétences</h3>
+                  <TagsStack stack={selection.competences.slice(0, 12)} />
+                </section>
+              )}
+
+              {projetsSelection.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="text-sm font-medium">Derniers projets</h3>
+                  {projetsSelection.map((p) => (
+                    <div key={p.id} className="space-y-1">
+                      <Link href={`/projet/${p.id}`} className="text-sm font-medium hover:underline">{p.titre}</Link>
+                      <CarteGithub url={p.github_url} compacte />
+                    </div>
+                  ))}
+                </section>
+              )}
+
+              <section>
+                <h3 className="mb-1.5 text-sm font-medium">Recommandations affichées ({selection.nb_recommandations})</h3>
+                {recosSelection.length === 0 ? (
+                  <p className="text-xs text-texte-doux">Pas encore de recommandation affichée.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {recosSelection.map((reco) => (
+                      <li key={reco.id} className="rounded-[12px] bg-corail-clair p-3 text-sm text-corail-texte">
+                        <p className="whitespace-pre-wrap">« {reco.message} »</p>
+                        {reco.pro && (
+                          <p className="mt-1 text-xs">
+                            {reco.pro.prenom} {reco.pro.nom.charAt(0)}.{reco.pro.poste ? ` · ${reco.pro.poste}` : ""}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <p className="border-t border-bordure pt-3 text-xs text-texte-doux">
+                <Badge couleur="gris" className="mr-1">Sans IA</Badge>
+                Aucune note ni classement automatique : c&apos;est toi qui décides.
+              </p>
+            </div>
+          </Card>
         )}
-      </section>
+      </div>
     </div>
   );
 }

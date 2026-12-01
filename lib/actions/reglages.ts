@@ -6,7 +6,10 @@ import { creerClientAdmin } from "@/lib/supabase/admin";
 import { coche, premiereErreur, schemaEmails, schemaVisibilite, texte } from "@/lib/validation/profil";
 import type { ResultatAction } from "@/lib/types";
 
-/** Visibilité choisie et réversible : « Visible et joignable par les recruteurs », « Profil masqué ». */
+/**
+ * Visibilité choisie et réversible : « Visible et joignable par les recruteurs »,
+ * « Profil masqué », « Afficher mon statut en ligne ».
+ */
 export async function mettreAJourVisibilite(_etat: ResultatAction | null, formData: FormData): Promise<ResultatAction> {
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
@@ -15,6 +18,7 @@ export async function mettreAJourVisibilite(_etat: ResultatAction | null, formDa
   const resultat = schemaVisibilite.safeParse({
     visible_recruteurs: coche(formData, "visible_recruteurs"),
     profil_masque: coche(formData, "profil_masque"),
+    afficher_en_ligne: coche(formData, "afficher_en_ligne"),
   });
   if (!resultat.success) return { ok: false, erreur: premiereErreur(resultat.error) };
 

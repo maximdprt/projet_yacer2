@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/champs";
 import { Avatar } from "@/components/avatar";
 import { BadgesMembre } from "@/components/badges-membre";
-import { CartePost } from "@/components/projets/carte-post";
+import { CartePost } from "@/components/post/carte-post";
 import { exigerProfil } from "@/lib/auth";
 import { creerClientServeur } from "@/lib/supabase/serveur";
 import { SELECT_PROJET, completerProjets } from "@/lib/requetes";
@@ -69,7 +69,7 @@ export default async function PageRecherche({ searchParams }: { searchParams: Pr
   }
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-6">
+    <div className="mx-auto max-w-[760px] space-y-6 px-4 sm:px-0">
       <form action="/recherche" method="get" role="search" className="flex gap-2">
         <label htmlFor="q" className="sr-only">
           Rechercher
@@ -96,9 +96,9 @@ export default async function PageRecherche({ searchParams }: { searchParams: Pr
                 {membres.map((m) => (
                   <li key={m.id}>
                     <Card className="flex h-full gap-3 p-4">
-                      <Avatar prenom={m.prenom} nom={m.nom} githubPseudo={m.github_pseudo} />
+                      <Avatar prenom={m.prenom} nom={m.nom} githubPseudo={m.github_pseudo} statut={m.statut} />
                       <div className="min-w-0">
-                        <Link href={`/u/${m.pseudo}`} className="font-medium hover:underline">
+                        <Link href={`/in/${m.pseudo}`} className="font-medium hover:underline">
                           {nomComplet(m)}
                         </Link>
                         {m.titre && <p className="truncate text-sm text-texte-doux">{m.titre}</p>}

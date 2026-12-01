@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { FileText, Globe, Link2, MapPin, Pencil, School } from "lucide-react";
+import { DoorOpen, FileText, Globe, Link2, MapPin, Pencil, School } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { styleBouton } from "@/components/ui/button";
 import { Avatar } from "@/components/avatar";
 import { BadgeDemo, BadgesMembre } from "@/components/badges-membre";
 import { BoutonSuivre } from "@/components/bouton-suivre";
-import { BoutonSignaler } from "@/components/signaler";
-import { BoutonEcrire } from "@/components/messagerie/bouton-ecrire";
+import { BoutonMessage } from "@/components/messagerie/bouton-message";
+import { MenuPlusProfil } from "@/components/profil/menu-plus";
 import { CONTRATS, DOMAINES } from "@/lib/constantes";
 import { cn, dateCourte, nomComplet } from "@/lib/utils";
 import type { ProfilPublic } from "@/lib/types";
@@ -23,9 +22,14 @@ const COULEURS = {
 const libelle = (liste: readonly { valeur: string; libelle: string }[], v: string) =>
   liste.find((x) => x.valeur === v)?.libelle ?? v;
 
+/** Projet du junior que le pro a commenté : il peut le recommander depuis là. */
+export type ProjetRecommandable = { id: string; titre: string };
+
 /**
- * En-tête du profil façon LinkedIn : bannière, avatar, identité, statut,
- * ce que je recherche, boutons de liens et d'action.
+ * En-tête du profil façon LinkedIn (décision 23) :
+ * bannière, avatar rond qui chevauche la bannière (anneau de couleur selon le statut),
+ * nom, titre, ville, école, abonnés ; boutons Message, Suivre, Recommander, Plus ;
+ * boutons de liens (CV, GitHub, LinkedIn, portfolio) ; encadré « Ouvert à ».
  */
 export function EnTeteProfil({
   profil,
@@ -37,6 +41,8 @@ export function EnTeteProfil({
   suitDeja,
   peutEcrire,
   nbAbonnes,
+  projetsRecommandables,
+  moiProVerifie,
 }: {
   profil: ProfilPublic;
   ecoleNom: string | null;
@@ -47,34 +53,47 @@ export function EnTeteProfil({
   suitDeja: boolean;
   peutEcrire: boolean;
   nbAbonnes: number;
+  projetsRecommandables: ProjetRecommandable[];
+  moiProVerifie: boolean;
 }) {
   const junior = profil.statut !== "en_poste";
+  const montrerRecommander = connecte && !estMoi && junior && moiProVerifie;
+
   return (
     <Card className="overflow-hidden">
-      <div className={cn("h-28 sm:h-36", COULEURS[profil.banniere_couleur] ?? "bg-violet")} aria-hidden />
-      <div className="px-5 pb-5">
-        <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-16">
-          <Avatar prenom={profil.prenom} nom={profil.nom} githubPseudo={profil.github_pseudo} taille="xl" className="h-24 w-24 border-4 border-white sm:h-32 sm:w-32" />
-          <div className="flex flex-wrap justify-end gap-2 pb-1">
-            {estMoi ? (
-              <Link href="/profil" className={styleBouton({ variante: "secondaire" })}>
-                <Pencil className="h-4 w-4" aria-hidden />
-                Modifier mon profil
-              </Link>
-            ) : (
-              <>
-                <BoutonSuivre suiviId={profil.id} suitDeja={suitDeja} connecte={connecte} />
-                {connecte && <BoutonEcrire destId={profil.id} peutEcrire={peutEcrire} />}
-              </>
-            )}
-          </div>
+      <div className={cn("relative h-32 sm:h-44", COULEURS[profil.banniere_couleur] ?? "bg-violet")} aria-hidden>
+        {estMoi && (
+          <span className="absolute right-4 top-4 rounded-full bg-white/90 p-2 text-texte-doux">
+            <Pencil className="h-4 w-4" />
+          </span>
+        )}
+      </div>
+      <div className="px-6 pb-6">
+        <div className="-mt-16 flex items-end justify-between gap-3 sm:-mt-20">
+          <Avatar
+            prenom={profil.prenom}
+            nom={profil.nom}
+            githubPseudo={profil.github_pseudo}
+            statut={profil.statut}
+            taille="xl"
+            className="[&>span:first-child]:h-28 [&>span:first-child]:w-28 sm:[&>span:first-child]:h-36 sm:[&>span:first-child]:w-36"
+          />
+          {estMoi && (
+            <Link
+              href="/profil/modifier#identite"
+              aria-label="Modifier mon profil"
+              className="mb-1 rounded-full p-2 text-texte-doux hover:bg-fond"
+            >
+              <Pencil className="h-5 w-5" aria-hidden />
+            </Link>
+          )}
         </div>
 
         <div className="mt-3">
           <h1 className="flex flex-wrap items-center gap-2 text-2xl font-medium">
             {nomComplet(profil)} {profil.demo && <BadgeDemo />}
           </h1>
-          {profil.titre && <p className="mt-0.5">{profil.titre}</p>}
+          {profil.titre && <p className="mt-0.5 text-base">{profil.titre}</p>}
           <div className="mt-2">
             <BadgesMembre membre={profil} entrepriseNom={entrepriseNom} />
           </div>
@@ -94,30 +113,47 @@ export function EnTeteProfil({
             {!junior && (profil.poste || entrepriseNom) && (
               <span>{[profil.poste, entrepriseNom].filter(Boolean).join(" chez ")}</span>
             )}
-            <span>
-              {nbAbonnes} abonné{nbAbonnes > 1 ? "s" : ""}
-            </span>
+          </p>
+          <p className="mt-1 text-sm font-medium text-violet-texte">
+            {nbAbonnes} abonné{nbAbonnes > 1 ? "s" : ""}
           </p>
         </div>
 
-        {/* Ce que je recherche */}
-        {junior && (profil.recherche_contrats.length > 0 || profil.domaines.length > 0) && (
-          <div className="mt-4 rounded-[12px] bg-violet-clair/60 p-3 text-sm">
-            <p className="font-medium text-violet-texte">Ce que je recherche</p>
-            <p className="mt-1">
-              {profil.recherche_contrats.map((c) => libelle(CONTRATS, c)).join(", ") || "Ouvert aux propositions"}
-              {profil.domaines.length > 0 && <> · {profil.domaines.map((d) => libelle(DOMAINES, d)).join(", ")}</>}
-              {profil.disponibilite && <> · disponible à partir du {dateCourte(profil.disponibilite)}</>}
-            </p>
-          </div>
-        )}
-        {!junior && profil.domaines.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1">
-            {profil.domaines.map((d) => (
-              <Badge key={d} couleur="violet">
-                {libelle(DOMAINES, d)}
-              </Badge>
-            ))}
+        {/* Boutons d'action : Message, Suivre, Recommander, Plus */}
+        {!estMoi && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {connecte && <BoutonMessage destId={profil.id} peutEcrire={peutEcrire} />}
+            <BoutonSuivre suiviId={profil.id} suitDeja={suitDeja} connecte={connecte} />
+            {montrerRecommander && (
+              <details className="relative">
+                <summary className={cn(styleBouton({ variante: "recommandation" }), "cursor-pointer list-none")}>
+                  <DoorOpen className="h-4 w-4" aria-hidden />
+                  Recommander
+                </summary>
+                <div className="absolute left-0 z-20 mt-2 w-72 rounded-[16px] border border-bordure bg-white p-3 text-sm shadow-lg">
+                  {projetsRecommandables.length === 0 ? (
+                    <p className="text-texte-doux">
+                      Une recommandation est toujours rattachée à un projet relu : laisse d&apos;abord un conseil en commentaire
+                      sur l&apos;un de ses projets.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="mb-2 text-xs text-texte-doux">Choisis le projet que tu as relu :</p>
+                      <ul className="space-y-1">
+                        {projetsRecommandables.map((p) => (
+                          <li key={p.id}>
+                            <Link href={`/projet/${p.id}#porte`} className="block rounded-md px-2 py-1.5 hover:bg-corail-clair">
+                              {p.titre}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </details>
+            )}
+            <MenuPlusProfil pseudo={profil.pseudo} profilId={profil.id} connecte={connecte} />
           </div>
         )}
 
@@ -126,13 +162,13 @@ export function EnTeteProfil({
           {junior &&
             (connecte ? (
               cvUrl ? (
-                <a href={cvUrl} target="_blank" rel="noopener noreferrer nofollow" className={styleBouton({ taille: "sm" })}>
+                <a href={cvUrl} target="_blank" rel="noopener noreferrer nofollow" className={styleBouton({ variante: "secondaire", taille: "sm" })}>
                   <FileText className="h-4 w-4" aria-hidden />
                   CV
                 </a>
               ) : null
             ) : (
-              <Link href={`/connexion?suite=/u/${profil.pseudo}`} className={styleBouton({ variante: "fantome", taille: "sm" })}>
+              <Link href={`/connexion?suite=/in/${profil.pseudo}`} className={styleBouton({ variante: "fantome", taille: "sm" })}>
                 <FileText className="h-4 w-4" aria-hidden />
                 Connecte-toi pour voir le CV
               </Link>
@@ -142,7 +178,7 @@ export function EnTeteProfil({
               href={`https://github.com/${profil.github_pseudo}`}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className={styleBouton({ variante: "secondaire", taille: "sm" })}
+              className={cn(styleBouton({ variante: "secondaire", taille: "sm" }), "font-mono")}
             >
               <Link2 className="h-4 w-4" aria-hidden />
               GitHub
@@ -160,8 +196,28 @@ export function EnTeteProfil({
               Portfolio
             </a>
           )}
-          {!estMoi && connecte && <BoutonSignaler cibleType="profil" cibleId={profil.id} className="ml-auto" />}
         </div>
+
+        {/* Encadré « Ouvert à » (comme « Open to work » sur LinkedIn) */}
+        {junior && (profil.recherche_contrats.length > 0 || profil.domaines.length > 0) && (
+          <div className="mt-4 rounded-[16px] bg-violet-clair p-4 text-sm">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-medium text-violet-texte">Ouvert à</p>
+              {estMoi && (
+                <Link href="/profil/modifier#recherche" aria-label="Modifier « Ouvert à »" className="text-violet-texte">
+                  <Pencil className="h-4 w-4" aria-hidden />
+                </Link>
+              )}
+            </div>
+            <p className="mt-1 text-texte">
+              {profil.recherche_contrats.map((c) => libelle(CONTRATS, c)).join(", ") || "Ouvert aux propositions"}
+              {profil.domaines.length > 0 && <> · {profil.domaines.map((d) => libelle(DOMAINES, d)).join(", ")}</>}
+            </p>
+            {profil.disponibilite && (
+              <p className="mt-0.5 text-xs text-violet-texte">Disponible à partir du {dateCourte(profil.disponibilite)}</p>
+            )}
+          </div>
+        )}
       </div>
     </Card>
   );

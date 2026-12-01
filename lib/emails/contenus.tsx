@@ -5,8 +5,10 @@ import { APP_NAME, SITE_URL } from "@/lib/config";
 import { GabaritEmail, type GabaritProps } from "@/lib/emails/gabarit";
 
 /**
- * Contenu de chaque e-mail. Chaque e-mail découle d'une action humaine
- * (sauf le digest choisi par le pro et la prévenance d'inactivité).
+ * Contenu de chaque e-mail. Chaque e-mail aux membres découle d'une action humaine
+ * (sauf le résumé quotidien choisi par le pro et la prévenance d'inactivité).
+ * Les e-mails internes à l'équipe (alerte, chiffres du RAT, relance) passent par
+ * construireEmailEquipe() et partent vers CONTACT_EMAIL.
  */
 export type ModeleEmail =
   | "conseil"
@@ -41,7 +43,7 @@ export async function construireEmail(
   donnees: Record<string, unknown>,
   contexte: ContexteEmail = {},
 ): Promise<EmailConstruit> {
-  const lienProjet = donnees.projet_id ? `${SITE_URL}/p/${donnees.projet_id}` : `${SITE_URL}/fil`;
+  const lienProjet = donnees.projet_id ? `${SITE_URL}/projet/${donnees.projet_id}` : `${SITE_URL}/fil`;
   const titreProjet = t(donnees.projet_titre, "ton projet");
   let sujet: string;
   let props: Omit<GabaritProps, "appName" | "gererUrl">;
@@ -72,7 +74,7 @@ export async function construireEmail(
       sujet = "Un pro te propose un échange";
       props = {
         phrase: `${t(donnees.pro_nom, "Un pro")} te propose un échange après avoir relu « ${titreProjet} ». Choisis un créneau dans ta messagerie.`,
-        bouton: { texte: "Voir la proposition", url: `${SITE_URL}/demandes` },
+        bouton: { texte: "Choisir un créneau", url: `${SITE_URL}/messagerie` },
       };
       break;
     case "porte_acceptee":
@@ -92,12 +94,12 @@ export async function construireEmail(
       };
       break;
     case "message":
-      sujet = "Nouveau message";
+      sujet = `Nouveau message de ${t(donnees.auteur_nom, "un membre")}`;
       props = {
-        phrase: `${t(donnees.auteur_nom, "Un membre")} t'a écrit un premier message.`,
+        phrase: `${t(donnees.auteur_nom, "Un membre")} t'a envoyé un message dans ta messagerie.`,
         bouton: {
           texte: "Lire le message",
-          url: donnees.conversation_id ? `${SITE_URL}/messages/${donnees.conversation_id}` : `${SITE_URL}/messages`,
+          url: donnees.conversation_id ? `${SITE_URL}/messagerie/${donnees.conversation_id}` : `${SITE_URL}/messagerie`,
         },
       };
       break;
@@ -140,4 +142,29 @@ export async function construireEmail(
   const html = await render(element);
   const texte = await render(element, { plainText: true });
   return { sujet: `${APP_NAME} · ${sujet}`, html, texte };
+}
+
+/**
+ * E-mail interne à l'équipe (alertes, chiffres du RAT, relances), envoyé à CONTACT_EMAIL.
+ * `texte` : la première ligne sert de phrase, les suivantes sont affichées telles quelles.
+ */
+export async function construireEmailEquipe(
+  sujet: string,
+  texte: string,
+  bouton: { texte: string; url: string } = { texte: "Ouvrir l'app", url: `${SITE_URL}/fil` },
+): Promise<EmailConstruit> {
+  const [phrase = sujet, ...lignes] = texte.split(/\r?\n/).map((l) => l.trimEnd());
+  const element = (
+    <GabaritEmail
+      appName={APP_NAME}
+      gererUrl={`${SITE_URL}/reglages`}
+      phrase={phrase}
+      lignes={lignes.filter((l) => l.length > 0)}
+      bouton={bouton}
+      sansLienGestion
+    />
+  );
+  const html = await render(element);
+  const texteBrut = await render(element, { plainText: true });
+  return { sujet: `${APP_NAME} · Équipe · ${sujet}`, html, texte: texteBrut };
 }

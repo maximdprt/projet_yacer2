@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { afficherRecommandation, accepterPorte, refuserPorte, repondreTransmission } from "@/lib/actions/portes";
 import { Button } from "@/components/ui/button";
 import { MessageFormulaire } from "@/components/ui/champs";
+import { Confettis } from "@/components/ui/confettis";
 import type { ResultatAction } from "@/lib/types";
 
 /** Exécute une action serveur et affiche son résultat. */
@@ -18,10 +19,22 @@ function useActionDemande() {
 }
 
 /** Choix 1 (recommandation) : afficher ou non sur mon profil. */
-export function ChoixAffichage({ porteId, affichee, statut }: { porteId: string; affichee: boolean; statut: string }) {
+export function ChoixAffichage({
+  porteId,
+  affichee,
+  statut,
+  premiere = false,
+}: {
+  porteId: string;
+  affichee: boolean;
+  statut: string;
+  /** Première porte du junior : confettis discrets à l'acceptation. */
+  premiere?: boolean;
+}) {
   const { enCours, resultat, lancer } = useActionDemande();
   return (
     <div className="space-y-2">
+      <Confettis actif={premiere && !!resultat?.ok && statut === "en_attente"} />
       <div className="flex flex-wrap gap-2">
         {affichee ? (
           <Button variante="secondaire" taille="sm" disabled={enCours} onClick={() => lancer(() => afficherRecommandation(porteId, false))}>
@@ -82,11 +95,12 @@ export function ChoixTransmission({
 }
 
 /** Échange : accepter ou refuser (le créneau se choisit dans la messagerie). */
-export function ChoixEchange({ porteId, statut }: { porteId: string; statut: string }) {
+export function ChoixEchange({ porteId, statut, premiere = false }: { porteId: string; statut: string; premiere?: boolean }) {
   const { enCours, resultat, lancer } = useActionDemande();
-  if (statut !== "en_attente") return null;
+  if (statut !== "en_attente" && !resultat?.ok) return null;
   return (
     <div className="space-y-2">
+      <Confettis actif={premiere && !!resultat?.ok} />
       <div className="flex flex-wrap gap-2">
         <Button variante="echange" taille="sm" disabled={enCours} onClick={() => lancer(() => accepterPorte(porteId))}>
           Accepter l&apos;échange

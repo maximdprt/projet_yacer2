@@ -14,6 +14,3 @@ export const RAPPEL_DONNEES_SENSIBLES = "N'indique pas de données sensibles.";
 // Mention obligatoire à la fin de chaque page légale.
 export const MENTION_JURISTE =
   "Document de travail, à faire valider par un juriste avant un lancement commercial.";
-
-// Mention de transparence accompagnant chaque résumé IA (AI Act, article 50).
-export const MENTION_RESUME_IA = "Résumé généré par IA, à vérifier";

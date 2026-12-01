@@ -8,14 +8,12 @@ export const metadata: Metadata = { title: "Confidentialité" };
 const FINALITES = [
   { nom: "Compte", donnees: "E-mail, prénom, nom, pseudo, statut, école, ville", base: "Exécution du contrat (conditions d'utilisation)", duree: "Tant que le compte est actif ; supprimé 30 jours après une prévenance si inactif depuis 2 ans" },
   { nom: "Publication de projets", donnees: "Titre, texte, liens GitHub et démo, stack, déclarations", base: "Exécution du contrat", duree: "Jusqu'à suppression du projet ou du compte" },
-  { nom: "Interactions", donnees: "Likes, commentaires, abonnements", base: "Exécution du contrat", duree: "Jusqu'à suppression par l'auteur ou du compte" },
+  { nom: "Interactions", donnees: "Likes, commentaires, republications, posts enregistrés, abonnements ; nombre de vues du profil (compteur par jour, sans l'identité des visiteurs)", base: "Exécution du contrat", duree: "Jusqu'à suppression par l'auteur ou du compte" },
   { nom: "Recommandation et transmission", donnees: "Texte de recommandation, poste visé, consentement (destinataire, contenu, finalité, date)", base: "Consentement spécifique du junior", duree: "Le consentement et son retrait sont conservés tant que le compte existe (preuve)" },
-  { nom: "Messagerie", donnees: "Messages, participants, blocages", base: "Exécution du contrat", duree: "Supprimés avec le compte de leur auteur" },
+  { nom: "Messagerie et présence en ligne", donnees: "Messages, réactions, participants, date de dernière lecture (« Vu »), archive, sourdine, blocages ; dernière présence en ligne", base: "Exécution du contrat ; présence en ligne désactivable (« Afficher mon statut en ligne »)", duree: "Messages supprimés avec le compte de leur auteur ; « écrit… » jamais enregistré" },
   { nom: "Visibilité recruteurs", donnees: "Profil, recherche, disponibilité, compétences", base: "Consentement (option « Visible et joignable par les recruteurs »)", duree: "Tant que l'option est active" },
   { nom: "École et preuves de signature", donnees: "Rattachement à l'école, PDF de preuve, entreprise, date de début", base: "Intérêt légitime de l'école (suivi du placement) ; annonce publique sur consentement", duree: "PDF supprimé 12 mois après la décision" },
-  { nom: "Résumé IA", donnees: "Contenu du dépôt public, déclaration « Ce que j'ai fait moi-même » (aucune donnée personnelle)", base: "Consentement (case cochée par défaut, retirable)", duree: "Jusqu'au retrait ; journal technique 12 mois" },
-  { nom: "E-mails", donnees: "Adresse e-mail, préférences", base: "Exécution du contrat ; préférences réglables", duree: "Tâches d'envoi conservées 12 mois" },
-  { nom: "Alertes de l'équipe", donnees: "Chiffres et identifiants techniques uniquement", base: "Intérêt légitime (sécurité, modération)", duree: "Selon la conservation de Discord ; aucune donnée personnelle" },
+  { nom: "E-mails", donnees: "Adresse e-mail, préférences ; alertes de l'équipe (chiffres, liens de modération)", base: "Exécution du contrat ; préférences réglables ; intérêt légitime pour la modération", duree: "Tâches d'envoi conservées 12 mois" },
   { nom: "Sauvegardes", donnees: "Copie chiffrée de la base", base: "Intérêt légitime (continuité du service)", duree: "8 semaines" },
 ];
 
@@ -23,9 +21,7 @@ const SOUS_TRAITANTS = [
   { nom: "Supabase", role: "Base de données, authentification, fichiers (région UE)" },
   { nom: "Vercel", role: "Hébergement de l'application" },
   { nom: "Google (Gmail)", role: "Envoi des e-mails" },
-  { nom: "Mistral AI", role: "Résumé descriptif des dépôts, utilisation pour l'entraînement désactivée" },
-  { nom: "GitHub", role: "Lecture des dépôts publics, avatars, intégration et sauvegardes" },
-  { nom: "Discord", role: "Alertes internes de l'équipe, sans aucune donnée personnelle" },
+  { nom: "GitHub", role: "Avatars et images d'aperçu des dépôts, chargés directement par ton navigateur (aucun appel de notre serveur, aucun contenu de dépôt stocké) ; hébergement du code et sauvegardes chiffrées" },
 ];
 
 /** Politique de confidentialité (RGPD). */
@@ -85,7 +81,8 @@ export default function PageConfidentialite() {
           <li>Export de toutes tes données en JSON et suppression du compte : en libre-service dans les réglages.</li>
           <li>Accès, rectification, opposition, limitation, retrait d&apos;un consentement : dans les réglages ou en écrivant à {contact}.</li>
           <li>Réclamation possible auprès de la CNIL (cnil.fr).</li>
-          <li>Aucune décision automatisée te concernant : les recruteurs décident seuls, sans note ni tri par IA.</li>
+          <li>Aucune décision automatisée te concernant : il n&apos;y a aucune IA dans l&apos;app, et les recruteurs décident seuls, sans note ni tri automatisé.</li>
+          <li>Statut en ligne, visibilité recruteurs et profil masqué : modifiables à tout moment dans les réglages.</li>
         </ul>
       </Card>
 

@@ -158,12 +158,25 @@ export const schemaExperience = z
     path: ["fin"],
   });
 
+export const schemaFormation = z
+  .object({
+    ecole_nom: z.string().trim().min(1, "Nom de l'école obligatoire.").max(120),
+    diplome: texteOptionnel(120),
+    debut: dateOptionnelle,
+    fin: dateOptionnelle,
+  })
+  .refine((d) => d.fin === null || d.debut === null || d.fin >= d.debut, {
+    message: "La date de fin doit suivre la date de début.",
+    path: ["fin"],
+  });
+
 // -----------------------------------------------------------------------------
 // Réglages
 // -----------------------------------------------------------------------------
 export const schemaVisibilite = z.object({
   visible_recruteurs: z.boolean(),
   profil_masque: z.boolean(),
+  afficher_en_ligne: z.boolean(),
 });
 
 export const schemaEmails = z.object({

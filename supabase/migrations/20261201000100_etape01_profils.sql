@@ -86,6 +86,10 @@ create table public.profils (
   poste text check (char_length(poste) <= 120),
   visible_recruteurs boolean not null default false,
   profil_masque boolean not null default false,
+  -- « Afficher mon statut en ligne » (activé par défaut, désactivable dans les réglages).
+  afficher_en_ligne boolean not null default true,
+  -- Mis à jour toutes les 60 s tant que l'onglet est actif (jamais exposé directement).
+  vu_en_ligne_at timestamptz,
   digest_quotidien boolean not null default false,
   prefs_emails jsonb not null
     default '{"conseil": true, "reponse": true, "porte": true, "message": true, "preuve": true}',
@@ -119,13 +123,13 @@ grant insert (
   id, pseudo, prenom, nom, titre, ville, banniere_couleur, statut, recrute,
   recherche_contrats, domaines, disponibilite, a_propos, competences, github_pseudo,
   linkedin_url, portfolio_url, cv_url, entreprise_id, poste, visible_recruteurs,
-  profil_masque, digest_quotidien, prefs_emails
+  profil_masque, afficher_en_ligne, digest_quotidien, prefs_emails
 ) on public.profils to authenticated;
 grant update (
   pseudo, prenom, nom, titre, ville, banniere_couleur, statut, recrute,
   recherche_contrats, domaines, disponibilite, a_propos, competences, github_pseudo,
   linkedin_url, portfolio_url, cv_url, entreprise_id, poste, visible_recruteurs,
-  profil_masque, digest_quotidien, prefs_emails
+  profil_masque, afficher_en_ligne, digest_quotidien, prefs_emails
 ) on public.profils to authenticated;
 
 -- Un profil masqué n'est visible que par son propriétaire.
@@ -320,3 +324,65 @@ as $$
 $$;
 revoke execute on function public.marquer_activite() from public, anon;
 grant execute on function public.marquer_activite() to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Présence en ligne (messagerie façon LinkedIn).
+-- Le temps réel passe par Supabase Presence ; vu_en_ligne_at sert à l'anneau
+-- « actif il y a moins de 15 minutes » et à la règle d'e-mail des messages.
+-- -----------------------------------------------------------------------------
+create or replace function public.marquer_en_ligne()
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.profils set vu_en_ligne_at = now() where id = auth.uid();
+$$;
+revoke execute on function public.marquer_en_ligne() from public, anon;
+grant execute on function public.marquer_en_ligne() to authenticated;
+
+-- Dernière présence des membres demandés, uniquement s'ils affichent leur statut.
+create or replace function public.presences(p_ids uuid[])
+returns table (id uuid, vu_en_ligne_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.id, p.vu_en_ligne_at
+  from public.profils p
+  where p.id = any (p_ids)
+    and p.afficher_en_ligne
+    and not p.profil_masque
+    and auth.uid() is not null;
+$$;
+revoke execute on function public.presences(uuid[]) from public, anon;
+grant execute on function public.presences(uuid[]) to authenticated;
+
+-- Vues du profil : un simple compteur par jour, SANS identité du visiteur
+-- (carte « Vues du profil » du fil, données minimales).
+create table public.vues_profil (
+  profil_id uuid not null references public.profils (id) on delete cascade,
+  jour date not null default current_date,
+  nombre int not null default 0,
+  primary key (profil_id, jour)
+);
+alter table public.vues_profil enable row level security;
+revoke all on public.vues_profil from anon, authenticated;
+grant select on public.vues_profil to authenticated;
+create policy vues_profil_lecture on public.vues_profil
+  for select to authenticated using (profil_id = auth.uid());
+
+create or replace function public.compter_vue_profil(p_profil uuid)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.vues_profil (profil_id, jour, nombre)
+  select p_profil, current_date, 1
+  where p_profil is distinct from auth.uid()
+    and exists (select 1 from public.profils where id = p_profil)
+  on conflict (profil_id, jour) do update set nombre = public.vues_profil.nombre + 1;
+$$;
+grant execute on function public.compter_vue_profil(uuid) to anon, authenticated;

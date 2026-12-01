@@ -2,7 +2,7 @@
 # =============================================================================
 # Sauvegarde manuelle locale, au même format que .github/workflows/sauvegarde.yml :
 # dump (rôles, schéma, données) → tar.gz → chiffrement AES-256-CBC (PBKDF2).
-# Prérequis : CLI Supabase (npx supabase), Docker pour `supabase db dump`, openssl.
+# Prérequis : CLI Supabase (npx supabase ; `db dump` utilise Docker : à lancer en CI de préférence), openssl.
 # Variables lues dans .env.local ou l'environnement :
 #   SUPABASE_DB_URL_POOLER   chaîne du pooler de session (IPv4), mot de passe inclus
 #   BACKUP_ENCRYPTION_KEY    clé de chiffrement (openssl rand -hex 32)

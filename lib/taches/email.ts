@@ -6,15 +6,26 @@ import { envoyerEmail } from "@/lib/emails/envoi";
 import { debutJourUtc, demainUtc, lireLimite, quotaAtteint } from "@/lib/regles/limites";
 import { ReporterTache, type Gestionnaire } from "@/lib/taches/types";
 
+/** Types de tâches qui envoient un e-mail : tous comptent dans EMAIL_DAILY_LIMIT. */
+export const TYPES_ENVOYANT_UN_EMAIL = [
+  "email",
+  "digest_pros",
+  "alerte_equipe",
+  "stats_quotidiennes",
+  "relance_sans_conseil",
+] as const;
+
 /**
  * Vérifie le quota quotidien d'e-mails (EMAIL_DAILY_LIMIT, sous la limite Gmail
  * d'environ 500 destinataires par jour). Au-delà : report à demain, jamais perdu.
+ * Les e-mails internes à l'équipe sont comptés mais jamais bloqués (marge d'environ
+ * 100 sous la limite Gmail), pour qu'une alerte n'attende pas le lendemain.
  */
 export async function verifierQuotaEmails(admin: SupabaseClient, maintenant: Date) {
   const { count, error } = await admin
     .from("taches")
     .select("id", { count: "exact", head: true })
-    .in("type", ["email", "digest_pros"])
+    .in("type", [...TYPES_ENVOYANT_UN_EMAIL])
     .eq("statut", "faite")
     .gte("termine_at", debutJourUtc(maintenant).toISOString());
   if (error) throw new Error(`Comptage des e-mails impossible : ${error.message}`);
@@ -70,7 +81,7 @@ async function preparerFiche(admin: SupabaseClient, porteId: string): Promise<Co
 
   const fiche: NonNullable<ContexteEmail["fiche"]> = [
     { libelle: "Junior", valeur: `${junior.prenom} ${junior.nom}` },
-    { libelle: "Profil public", valeur: `${SITE_URL}/u/${junior.pseudo}`, lien: `${SITE_URL}/u/${junior.pseudo}` },
+    { libelle: "Profil public", valeur: `${SITE_URL}/in/${junior.pseudo}`, lien: `${SITE_URL}/in/${junior.pseudo}` },
   ];
   if (junior.titre) fiche.push({ libelle: "Titre", valeur: junior.titre });
   if (junior.ville) fiche.push({ libelle: "Ville", valeur: junior.ville });
@@ -79,7 +90,7 @@ async function preparerFiche(admin: SupabaseClient, porteId: string): Promise<Co
     fiche.push({ libelle: "GitHub", valeur: junior.github_pseudo, lien: `https://github.com/${junior.github_pseudo}` });
   if (junior.linkedin_url) fiche.push({ libelle: "LinkedIn", valeur: "Profil LinkedIn", lien: junior.linkedin_url });
   if (junior.portfolio_url) fiche.push({ libelle: "Portfolio", valeur: junior.portfolio_url, lien: junior.portfolio_url });
-  fiche.push({ libelle: "Projet relu", valeur: projet.titre, lien: `${SITE_URL}/p/${projet.id}` });
+  fiche.push({ libelle: "Projet relu", valeur: projet.titre, lien: `${SITE_URL}/projet/${projet.id}` });
   fiche.push({ libelle: "Dépôt", valeur: projet.github_url, lien: projet.github_url });
   if (porte.poste_vise) fiche.push({ libelle: "Poste visé", valeur: porte.poste_vise });
   fiche.push({ libelle: "Ta recommandation", valeur: porte.message });

@@ -21,7 +21,7 @@ export default function PageRegles() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Un post est toujours un projet, avec un lien GitHub public.</li>
           <li>Tu publies ton propre travail, ou un travail collectif en précisant honnêtement ce que tu as fait toi-même.</li>
-          <li>L&apos;usage de l&apos;IA est permis ; indique-le dans « Comment je l&apos;ai construit ».</li>
+          <li>Utiliser l&apos;IA pour construire ton projet est permis et jamais pénalisé ; indique-le dans « Comment je l&apos;ai construit ». La plateforme elle-même n&apos;utilise aucune IA.</li>
           <li>Pas de code ou de fichier hébergé ici : uniquement des liens.</li>
           <li>Limite : 10 projets par jour.</li>
         </ul>
@@ -47,8 +47,8 @@ export default function PageRegles() {
 
       <Bloc titre="4. Signaler">
         <p>
-          Chaque projet, commentaire, profil et conversation a un bouton « Signaler ». Un signalement part
-          immédiatement en alerte vers l&apos;équipe, qui l&apos;examine. Tu peux aussi bloquer une conversation à
+          Chaque post, commentaire, profil et message a un bouton « Signaler ». Chaque signalement part
+          immédiatement en alerte par e-mail vers l&apos;équipe, qui l&apos;examine. Tu peux aussi bloquer une conversation à
           tout moment.
         </p>
         <p>

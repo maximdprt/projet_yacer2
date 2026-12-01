@@ -11,7 +11,7 @@ create extension if not exists pg_net with schema extensions;
 create table public.taches (
   id uuid primary key default gen_random_uuid(),
   type text not null check (type in (
-    'email', 'resume_ia', 'digest_pros', 'purge_conservation', 'alerte_equipe',
+    'email', 'digest_pros', 'purge_conservation', 'alerte_equipe',
     'stats_quotidiennes', 'relance_sans_conseil', 'prevenance_inactivite', 'test'
   )),
   donnees jsonb not null default '{}',

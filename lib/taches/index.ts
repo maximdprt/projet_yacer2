@@ -2,7 +2,6 @@ import "server-only";
 import type { TypeTache } from "@/lib/types";
 import type { Gestionnaire } from "@/lib/taches/types";
 import { gestionnaireEmail } from "@/lib/taches/email";
-import { gestionnaireResumeIA } from "@/lib/taches/resume-ia";
 import { gestionnaireDigestPros } from "@/lib/taches/digest-pros";
 import { gestionnaireAlerteEquipe } from "@/lib/taches/alerte-equipe";
 import { gestionnaireStatsQuotidiennes } from "@/lib/taches/stats-quotidiennes";
@@ -18,7 +17,6 @@ import { gestionnaireTest } from "@/lib/taches/test";
  */
 export const GESTIONNAIRES: Record<TypeTache, Gestionnaire> = {
   email: gestionnaireEmail,
-  resume_ia: gestionnaireResumeIA,
   digest_pros: gestionnaireDigestPros,
   alerte_equipe: gestionnaireAlerteEquipe,
   stats_quotidiennes: gestionnaireStatsQuotidiennes,

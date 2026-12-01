@@ -41,7 +41,7 @@ export function GestionExperiences({ experiences }: { experiences: Experience[] 
           ),
         )}
       </ul>
-      <details className="rounded-[12px] border border-bordure p-3">
+      <details className="rounded-[16px] border border-bordure p-3">
         <summary className="cursor-pointer text-sm font-medium text-violet-texte">Ajouter une expérience tech</summary>
         <div className="mt-3">
           <FormulaireExperience />

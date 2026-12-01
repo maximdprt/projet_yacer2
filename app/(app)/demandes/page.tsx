@@ -73,10 +73,12 @@ export default async function PageDemandes() {
   );
 
   const recommandations = recues.filter((p) => p.type === "recommandation");
+  // Aucune porte encore acceptée : la prochaine acceptation déclenche des confettis discrets.
+  const premiere = !recues.some((p) => p.statut === "acceptee");
   const echanges = recues.filter((p) => p.type === "echange");
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-6">
+    <div className="mx-auto max-w-[760px] space-y-6 px-4 sm:px-0">
       <div>
         <h1 className="text-xl font-medium">Mes demandes</h1>
         <p className="text-sm text-texte-doux">
@@ -102,7 +104,7 @@ export default async function PageDemandes() {
               {p.poste_vise && <p className="text-xs text-texte-doux">Poste visé : {p.poste_vise}</p>}
               <div>
                 <h3 className="mb-1 text-sm font-medium">1. Afficher sur mon profil</h3>
-                <ChoixAffichage porteId={p.id} affichee={p.affichee} statut={p.statut} />
+                <ChoixAffichage porteId={p.id} affichee={p.affichee} statut={p.statut} premiere={premiere} />
               </div>
               {p.transmission_demandee && (
                 <div>
@@ -136,11 +138,11 @@ export default async function PageDemandes() {
                   Choisir un créneau
                 </a>
               )}
-              <Link href="/messages" className="text-texte-doux underline">
+              <Link href="/messagerie" className="text-texte-doux underline">
                 Répondre dans la messagerie
               </Link>
             </div>
-            <ChoixEchange porteId={p.id} statut={p.statut} />
+            <ChoixEchange porteId={p.id} statut={p.statut} premiere={premiere} />
           </Card>
         ))}
       </section>
@@ -200,11 +202,11 @@ export default async function PageDemandes() {
 function EnTetePorte({ membre, porte }: { membre: AuteurResume | null; porte: PorteDetaillee }) {
   return (
     <div className="flex items-start gap-3">
-      {membre && <Avatar prenom={membre.prenom} nom={membre.nom} githubPseudo={membre.github_pseudo} taille="sm" />}
+      {membre && <Avatar prenom={membre.prenom} nom={membre.nom} githubPseudo={membre.github_pseudo} statut={membre.statut} taille="sm" />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1">
           {membre && (
-            <Link href={`/u/${membre.pseudo}`} className="text-sm font-medium hover:underline">
+            <Link href={`/in/${membre.pseudo}`} className="text-sm font-medium hover:underline">
               {nomComplet(membre)}
             </Link>
           )}
@@ -215,7 +217,7 @@ function EnTetePorte({ membre, porte }: { membre: AuteurResume | null; porte: Po
           {porte.projet && (
             <>
               {" "}· projet{" "}
-              <Link href={`/p/${porte.projet.id}`} className="underline">
+              <Link href={`/projet/${porte.projet.id}`} className="underline">
                 {porte.projet.titre}
               </Link>
             </>

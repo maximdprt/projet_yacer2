@@ -1,6 +1,8 @@
 -- =============================================================================
 -- Étape 3 : onglets de rangement et projets (= les posts).
--- On n'héberge ni code ni fichier (T1) : uniquement des liens.
+-- GitHub = des LIENS uniquement : aucun appel à l'API GitHub, aucun jeton,
+-- rien du dépôt n'est stocké (règle T1). On vérifie seulement le format de l'URL.
+-- Aucune IA dans l'app (règle L2).
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -45,14 +47,9 @@ create table public.projets (
   stack text[] not null default '{}' check (cardinality(stack) <= 15),
   fait_moi_meme text check (char_length(fait_moi_meme) <= 1500),
   a_relire text check (char_length(a_relire) <= 1500),
+  -- « Comment je l'ai construit » : badge neutre, l'IA n'est jamais pénalisée.
   construit_avec text not null default 'sans_ia'
     check (construit_avec in ('sans_ia', 'avec_ia', 'les_deux')),
-  usage_ia text check (char_length(usage_ia) <= 1500),
-  -- Choix du junior : résumé IA activé (coché par défaut), supprimable à tout moment.
-  resume_active boolean not null default true,
-  resume_ia jsonb,
-  resume_statut text not null default 'desactive'
-    check (resume_statut in ('desactive', 'en_attente', 'ok', 'indisponible')),
   premier_conseil_at timestamptz,
   demo boolean not null default false,
   created_at timestamptz not null default now(),
@@ -64,14 +61,12 @@ create index projets_auteur_idx on public.projets (auteur_id, created_at desc);
 alter table public.projets enable row level security;
 revoke all on public.projets from anon, authenticated;
 grant select on public.projets to anon, authenticated;
--- resume_ia, resume_statut, premier_conseil_at et demo ne sont jamais écrits par le membre.
+-- premier_conseil_at et demo ne sont jamais écrits par le membre.
 grant insert (
-  auteur_id, onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme,
-  a_relire, construit_avec, usage_ia, resume_active
+  auteur_id, onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme, a_relire, construit_avec
 ) on public.projets to authenticated;
 grant update (
-  onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme,
-  a_relire, construit_avec, usage_ia, resume_active
+  onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme, a_relire, construit_avec
 ) on public.projets to authenticated;
 grant delete on public.projets to authenticated;
 
@@ -85,18 +80,23 @@ create policy projets_mise_a_jour on public.projets
 create policy projets_suppression on public.projets
   for delete to authenticated using (auteur_id = auth.uid());
 
+-- Vue publique (security_invoker : la RLS exclut les profils masqués).
+create view public.projets_publics with (security_invoker = true) as
+select id, auteur_id, onglet_id, titre, texte, github_url, demo_url, stack, fait_moi_meme,
+       a_relire, construit_avec, premier_conseil_at, demo, created_at, updated_at
+from public.projets;
+grant select on public.projets_publics to anon, authenticated;
+
 -- -----------------------------------------------------------------------------
--- Avant écriture : limite anti-abus, onglet du bon propriétaire, statut du résumé.
+-- Avant écriture : limite anti-abus (10 projets par jour), onglet du bon
+-- propriétaire, date de modification.
 -- -----------------------------------------------------------------------------
 create or replace function public.preparer_projet()
 returns trigger
 language plpgsql
 set search_path = public
 as $$
-declare
-  v_confiance boolean := public.contexte_confiance();
 begin
-  -- L'onglet doit appartenir à l'auteur du projet.
   if new.onglet_id is not null and not exists (
     select 1 from public.onglets where id = new.onglet_id and profil_id = new.auteur_id
   ) then
@@ -104,34 +104,14 @@ begin
   end if;
 
   if tg_op = 'INSERT' then
-    -- Limite : 10 projets par jour et par membre (règle 23).
-    if not v_confiance and (
+    if not public.contexte_confiance() and (
       select count(*) from public.projets
       where auteur_id = new.auteur_id and created_at > now() - interval '1 day'
     ) >= 10 then
       raise exception 'Limite atteinte : 10 projets par jour.';
     end if;
-    -- Statut du résumé (les données de démo peuvent fournir un résumé déjà prêt).
-    if not (v_confiance and new.resume_ia is not null) then
-      new.resume_ia := null;
-      new.resume_statut := case when new.resume_active then 'en_attente' else 'desactive' end;
-    end if;
-    return new;
-  end if;
-
-  -- UPDATE
-  if not v_confiance then
+  elsif not public.contexte_confiance() then
     new.updated_at := now();
-  end if;
-  if not new.resume_active then
-    -- Le junior retire son accord : le résumé est supprimé immédiatement.
-    new.resume_ia := null;
-    new.resume_statut := 'desactive';
-  elsif new.github_url is distinct from old.github_url or not old.resume_active then
-    -- Le résumé n'est recalculé que si le lien GitHub change (décision 10),
-    -- ou si le junior réactive le résumé.
-    new.resume_ia := null;
-    new.resume_statut := 'en_attente';
   end if;
   return new;
 end;
@@ -142,30 +122,21 @@ create trigger projets_preparation
   for each row execute function public.preparer_projet();
 
 -- -----------------------------------------------------------------------------
--- Après écriture : création de la tâche `resume_ia` (traitée par le worker).
+-- Enregistrés (menu « … » > Enregistrer, raccourci « Enregistrés » du fil).
+-- Privés : seul le membre voit ce qu'il a enregistré.
 -- -----------------------------------------------------------------------------
-create or replace function public.planifier_resume()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  if new.resume_statut = 'en_attente' and (
-    tg_op = 'INSERT'
-    or old.resume_statut <> 'en_attente'
-    or new.github_url is distinct from old.github_url
-  ) then
-    perform public.creer_tache(
-      'resume_ia',
-      jsonb_build_object('projet_id', new.id),
-      'resume:' || new.id || ':' || md5(new.github_url) || ':' || to_char(now(), 'YYYYMMDDHH24MISS')
-    );
-  end if;
-  return null;
-end;
-$$;
-
-create trigger projets_resume
-  after insert or update on public.projets
-  for each row execute function public.planifier_resume();
+create table public.enregistrements (
+  profil_id uuid not null references public.profils (id) on delete cascade,
+  projet_id uuid not null references public.projets (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (profil_id, projet_id)
+);
+alter table public.enregistrements enable row level security;
+revoke all on public.enregistrements from anon, authenticated;
+grant select, insert (profil_id, projet_id), delete on public.enregistrements to authenticated;
+create policy enregistrements_lecture on public.enregistrements
+  for select to authenticated using (profil_id = auth.uid());
+create policy enregistrements_insertion on public.enregistrements
+  for insert to authenticated with check (profil_id = auth.uid());
+create policy enregistrements_suppression on public.enregistrements
+  for delete to authenticated using (profil_id = auth.uid());
