@@ -3,14 +3,14 @@ import { LIBELLE_STATUT_RECRUTEUR } from "@/lib/format";
 import type { StatutCandidature } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** « Pourquoi en tête » : les raisons du classement (règles publiques), avec une coche orange. */
+/** « Pourquoi en tête » : les raisons du classement (règles publiques), avec une coche verte. */
 export function Raisons({ raisons, className }: { raisons: string[]; className?: string }) {
   if (!raisons.length) return <span className="text-[12px] text-gris-400">—</span>;
   return (
     <ul className={cn("flex flex-wrap gap-1", className)} aria-label="Pourquoi en tête">
       {raisons.map((r) => (
         <li key={r} className="inline-flex h-6 items-center gap-1 rounded-full border border-border bg-white px-2 text-[12px] font-medium">
-          <Check className="size-3 text-accent" strokeWidth={3} aria-hidden />
+          <Check className="size-3 text-accent-fonce" strokeWidth={3} aria-hidden />
           {r}
         </li>
       ))}
@@ -18,7 +18,7 @@ export function Raisons({ raisons, className }: { raisons: string[]; className?:
   );
 }
 
-/** Statut d'une candidature côté recruteur : « Nouvelle » a une bordure orange (à traiter). */
+/** Statut d'une candidature côté recruteur : « Nouvelle » a une bordure verte (à traiter). */
 export function PastilleStatut({ statut }: { statut: StatutCandidature }) {
   const nouvelle = statut === "envoyee" || statut === "vue";
   return (

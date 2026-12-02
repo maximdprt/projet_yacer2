@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Manifeste de la web app installable (PWA) : la serrure de Sezam.
+// Manifeste de la web app installable (PWA) : le logo de Sezam (scripts/generer-icones.mjs).
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "sezam",

@@ -10,7 +10,7 @@ type Moi = { id: string; prenom: string; nom: string; avatar_url: string | null;
 
 /**
  * Barre de navigation du bas (téléphone, 72 px) : Explorer, Opportunités, Accueil (au centre),
- * Messages (pastille orange des non-lus), Profil (mon avatar). Pas de bouton « + ».
+ * Messages (pastille verte des non-lus), Profil (mon avatar). Pas de bouton « + ».
  * L'onglet actif a son icône dans une capsule noire de 44 × 30 px et son libellé en gras.
  */
 export function NavBas({ moi, nbMessages }: { moi: Moi; nbMessages: number }) {

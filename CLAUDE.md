@@ -1,7 +1,8 @@
 # CLAUDE.md — Sezam, le réseau social des étudiants tech
 
 Cadrage : `docs/PROMPT_SEZAM.md` (source de vérité). Décisions : `DECISIONS.md`. Nom : `APP_NAME` dans `lib/config.ts`,
-toujours « sezam » en minuscules ; pas de logo, seulement la serrure (`Serrure` et `NomSezam` dans `components/marque.tsx`).
+toujours « sezam » en minuscules dans le texte. Logo (chat-terminal) et mot « SEZAM » : `LogoSezam` et `NomSezam`
+(`components/marque.tsx`, fichiers dans `public/marque/`, originaux dans `assets/`).
 Ancien code : branches git `archive-sesame` (Sésame de Clément) et `archive-avant-sezam` (clone LinkedIn). Rien dans le dossier.
 
 ## Règles
@@ -38,7 +39,8 @@ Ancien code : branches git `archive-sesame` (Sésame de Clément) et `archive-av
 - Temps réel (messages, notifications, candidatures) : composants client, `supabase.realtime.setAuth(jeton)` avant de s'abonner.
 
 ## Interface (section 4)
-- Noir `#0A0A0A`, blanc, gris `gris-50…600` ; **un seul orange** `--accent` (#FF5A1F), texte noir sur l'orange.
+- Noir `#0A0A0A`, blanc, gris `gris-50…600` ; **un seul vert** `--accent` (#7FD1AC, vert du logo), texte noir dessus ;
+  `text-accent-fonce` (#0F5A3E) pour les petites icônes vertes sur fond clair.
   Cartes coins 14 px, bordure `border-border`, sans ombre. Inter + JetBrains Mono (`font-mono`).
 - `OngletsCapsule`, `FiltresLieuSecteur` + `PanneauBas`, `Avatar` (illustration par défaut si pas de photo), `components/badges.tsx`.
 - Téléphone : `NavBas` (5 onglets) ; ordinateur : `NavGauche` (240) + colonne centrale (600) + `ColonneDroite` (320).

@@ -9,7 +9,7 @@ import { COLONNES_AUTEUR, type Auteur, type Profil } from "@/lib/types";
 
 /**
  * Colonne de droite de la version ordinateur (320 px, section 8) : carte de mon profil
- * (recommandations, barre orange, recruteurs intéressés, vues), entreprises qui recrutent,
+ * (recommandations, barre verte, recruteurs intéressés, vues), entreprises qui recrutent,
  * et profils à découvrir.
  */
 export async function ColonneDroite({ moi }: { moi: Profil }) {

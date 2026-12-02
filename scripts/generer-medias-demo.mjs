@@ -15,7 +15,7 @@ const L = 540; // largeur des vidéos
 const H = 960; // hauteur des vidéos
 const IPS = 24; // images par seconde
 const DOSSIER = "public/demo";
-const ORANGE = "#FF5A1F";
+const VERT = "#7FD1AC"; // le vert du logo (--accent)
 const NOIR = "#0A0A0A";
 
 for (const d of ["videos", "images", "gifs"]) mkdirSync(`${DOSSIER}/${d}`, { recursive: true });
@@ -151,7 +151,7 @@ async function videoCode() {
 async function videoCube() {
   const sommets = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z])));
   const faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
-  const teintes = ["#FF5A1F", "#E4E4E7", "#71717A", "#FAFAFA", "#A1A1AA", "#52525B"];
+  const teintes = ["#7FD1AC", "#E4E4E7", "#71717A", "#FAFAFA", "#A1A1AA", "#52525B"];
   return videoSvg("v06", 10, (t) => {
     const a = t * 0.9, b = t * 0.6;
     const pts = sommets.map(([x, y, z]) => {
@@ -189,12 +189,12 @@ async function videoPlateforme() {
     }
     for (const [px, py] of pieces) {
       const x = px - cam;
-      if (x > -40 && x < L + 40 && !(x > 120 && x < 220)) s += `<rect x="${x}" y="${py + Math.sin(t * 6 + px) * 6}" width="${P * 2}" height="${P * 2}" fill="${ORANGE}"/>`;
+      if (x > -40 && x < L + 40 && !(x > 120 && x < 220)) s += `<rect x="${x}" y="${py + Math.sin(t * 6 + px) * 6}" width="${P * 2}" height="${P * 2}" fill="${VERT}"/>`;
     }
     const saut = Math.max(0, Math.sin(t * 3.2)) * 150;
     const yJ = 720 - P * 6 - saut;
     const pas = Math.floor(t * 8) % 2;
-    s += `<rect x="150" y="${yJ}" width="${P * 4}" height="${P * 4}" fill="${ORANGE}"/><rect x="${150 + P * 2.5}" y="${yJ + P}" width="${P}" height="${P}" fill="${NOIR}"/>`;
+    s += `<rect x="150" y="${yJ}" width="${P * 4}" height="${P * 4}" fill="${VERT}"/><rect x="${150 + P * 2.5}" y="${yJ + P}" width="${P}" height="${P}" fill="${NOIR}"/>`;
     s += `<rect x="${150 + (pas ? 0 : P * 2)}" y="${yJ + P * 4}" width="${P * 2}" height="${P * 2}" fill="#FAFAFA"/>`;
     s += `<text x="24" y="52" font-family="${MONO}" font-size="22" fill="#FAFAFA">SCORE ${String(Math.floor(t * 37) * 10).padStart(5, "0")}</text>`;
     return svg(s, "#3F3F46");
@@ -229,7 +229,7 @@ async function videoTerminal() {
     const n = Math.min(lignes.length, Math.floor(t * 2.1) + 1);
     const debut = Math.max(0, n - 26);
     const texte = lignes.slice(debut, n).map((l, i) => {
-      const couleur = l.startsWith("[!]") ? ORANGE : l.startsWith("[+]") ? "#3FB950" : l.startsWith("$") ? "#FAFAFA" : "#A1A1AA";
+      const couleur = l.startsWith("[!]") ? VERT : l.startsWith("[+]") ? "#3FB950" : l.startsWith("$") ? "#FAFAFA" : "#A1A1AA";
       return `<text x="28" y="${110 + i * 32}" font-family="${MONO}" font-size="17" fill="${couleur}" xml:space="preserve">${echapper(l)}</text>`;
     }).join("");
     return svg(`<rect width="${L}" height="56" fill="#161B22"/><text x="28" y="35" font-family="${MONO}" font-size="15" fill="#8B949E">lea@lab:~/audit</text>${texte}`, "#0D1117");
@@ -250,7 +250,7 @@ async function videoReseau() {
     liens.forEach(([i, j], k) => {
       const p = (t * 0.6 + k * 0.17) % 1;
       const x = noeuds[i][0] + (noeuds[j][0] - noeuds[i][0]) * p, y = noeuds[i][1] + (noeuds[j][1] - noeuds[i][1]) * p;
-      s += `<circle cx="${x}" cy="${y}" r="5" fill="${ORANGE}"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="5" fill="${VERT}"/>`;
     });
     noeuds.forEach(([x, y], k) => {
       const pulse = 14 + Math.sin(t * 4 + k) * 3;
@@ -270,7 +270,7 @@ async function videoDonnees() {
     let s = "";
     valeurs.forEach((v, i) => {
       const h = v * 520 * lisse;
-      s += `<rect x="${50 + i * 50}" y="${800 - h}" width="34" height="${h}" rx="6" fill="${i === 6 ? ORANGE : "#E4E4E7"}"/>`;
+      s += `<rect x="${50 + i * 50}" y="${800 - h}" width="34" height="${h}" rx="6" fill="${i === 6 ? VERT : "#E4E4E7"}"/>`;
     });
     const pts = valeurs.map((v, i) => `${67 + i * 50},${800 - v * 520 * lisse - 40 - Math.sin(t * 2 + i) * 8}`).join(" ");
     s += `<polyline points="${pts}" fill="none" stroke="#FAFAFA" stroke-width="3"/>`;
@@ -290,7 +290,7 @@ async function videoMobile() {
       const y = 140 + k * 150 - dy;
       if (y < 0 || y > H) continue;
       const c = cartes[k % cartes.length];
-      s += `<rect x="100" y="${y}" width="340" height="130" rx="18" fill="#FFFFFF" stroke="#E4E4E7"/><circle cx="148" cy="${y + 50}" r="24" fill="${k % 3 === 0 ? ORANGE : "#E4E4E7"}"/><text x="186" y="${y + 46}" font-family="${SANS}" font-size="20" font-weight="600" fill="${NOIR}">${c}</text><text x="186" y="${y + 74}" font-family="${SANS}" font-size="15" fill="#71717A">Il y a ${k + 2} min</text><rect x="124" y="${y + 96}" width="${120 + (k % 4) * 40}" height="10" rx="5" fill="#F4F4F5"/>`;
+      s += `<rect x="100" y="${y}" width="340" height="130" rx="18" fill="#FFFFFF" stroke="#E4E4E7"/><circle cx="148" cy="${y + 50}" r="24" fill="${k % 3 === 0 ? VERT : "#E4E4E7"}"/><text x="186" y="${y + 46}" font-family="${SANS}" font-size="20" font-weight="600" fill="${NOIR}">${c}</text><text x="186" y="${y + 74}" font-family="${SANS}" font-size="15" fill="#71717A">Il y a ${k + 2} min</text><rect x="124" y="${y + 96}" width="${120 + (k % 4) * 40}" height="10" rx="5" fill="#F4F4F5"/>`;
     }
     s += `</g>`;
     return svg(s, "#18181B");
@@ -313,7 +313,7 @@ async function videoRobot() {
     trace.push(main);
     const chemin = trace.slice(-400).map((p) => p.join(",")).join(" ");
     return svg(
-      `<polyline points="${chemin}" fill="none" stroke="${ORANGE}" stroke-width="4" stroke-linecap="round"/>
+      `<polyline points="${chemin}" fill="none" stroke="${VERT}" stroke-width="4" stroke-linecap="round"/>
        <line x1="${base[0]}" y1="${base[1]}" x2="${coude[0]}" y2="${coude[1]}" stroke="#E4E4E7" stroke-width="26" stroke-linecap="round"/>
        <line x1="${coude[0]}" y1="${coude[1]}" x2="${main[0]}" y2="${main[1]}" stroke="#A1A1AA" stroke-width="18" stroke-linecap="round"/>
        <circle cx="${base[0]}" cy="${base[1]}" r="26" fill="#52525B"/><circle cx="${coude[0]}" cy="${coude[1]}" r="14" fill="#FAFAFA"/>
@@ -342,14 +342,14 @@ function imageInterface(k) {
   });
   s += `<text x="280" y="90" font-family="${SANS}" font-size="38" font-weight="600" fill="${NOIR}">${titre}</text><text x="280" y="130" font-family="${SANS}" font-size="20" fill="#71717A">${sous}</text>`;
   for (let c = 0; c < 3; c++) {
-    s += `<rect x="${280 + c * 300}" y="170" width="280" height="140" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/><text x="${304 + c * 300}" y="215" font-family="${SANS}" font-size="17" fill="#71717A">Indicateur ${c + 1}</text><text x="${304 + c * 300}" y="270" font-family="${SANS}" font-size="40" font-weight="600" fill="${c === 0 ? ORANGE : NOIR}">${Math.floor(r() * 900 + 100)}</text>`;
+    s += `<rect x="${280 + c * 300}" y="170" width="280" height="140" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/><text x="${304 + c * 300}" y="215" font-family="${SANS}" font-size="17" fill="#71717A">Indicateur ${c + 1}</text><text x="${304 + c * 300}" y="270" font-family="${SANS}" font-size="40" font-weight="600" fill="${c === 0 ? VERT : NOIR}">${Math.floor(r() * 900 + 100)}</text>`;
   }
   s += `<rect x="280" y="340" width="580" height="500" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>`;
   const pts = Array.from({ length: 12 }, (_, i) => `${310 + i * 48},${780 - (0.2 + r() * 0.7) * 360}`).join(" ");
   s += `<polyline points="${pts}" fill="none" stroke="${NOIR}" stroke-width="4"/>`;
   for (let i = 0; i < 12; i++) s += `<line x1="${310 + i * 48}" y1="790" x2="${310 + i * 48}" y2="800" stroke="#A1A1AA"/>`;
   s += `<rect x="880" y="340" width="280" height="500" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>`;
-  for (let i = 0; i < 6; i++) s += `<circle cx="920" cy="${400 + i * 70}" r="18" fill="${i === 2 ? ORANGE : "#E4E4E7"}"/><rect x="952" y="${390 + i * 70}" width="${110 + r() * 60}" height="12" rx="6" fill="#E4E4E7"/><rect x="952" y="${410 + i * 70}" width="${60 + r() * 50}" height="10" rx="5" fill="#F4F4F5"/>`;
+  for (let i = 0; i < 6; i++) s += `<circle cx="920" cy="${400 + i * 70}" r="18" fill="${i === 2 ? VERT : "#E4E4E7"}"/><rect x="952" y="${390 + i * 70}" width="${110 + r() * 60}" height="12" rx="6" fill="#E4E4E7"/><rect x="952" y="${410 + i * 70}" width="${60 + r() * 50}" height="10" rx="5" fill="#F4F4F5"/>`;
   return svg(s, "#FAFAFA", IL, IH);
 }
 const schemas = [
@@ -359,7 +359,7 @@ const schemas = [
 ];
 function imageSchema(k) {
   const [a, b, c] = schemas[k];
-  const boite = (x, y, t, accent) => `<rect x="${x}" y="${y}" width="280" height="120" rx="18" fill="${accent ? ORANGE : "#FFFFFF"}" stroke="${NOIR}" stroke-width="3"/><text x="${x + 140}" y="${y + 70}" text-anchor="middle" font-family="${SANS}" font-size="26" font-weight="600" fill="${NOIR}">${t}</text>`;
+  const boite = (x, y, t, accent) => `<rect x="${x}" y="${y}" width="280" height="120" rx="18" fill="${accent ? VERT : "#FFFFFF"}" stroke="${NOIR}" stroke-width="3"/><text x="${x + 140}" y="${y + 70}" text-anchor="middle" font-family="${SANS}" font-size="26" font-weight="600" fill="${NOIR}">${t}</text>`;
   const fleche = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${NOIR}" stroke-width="3" marker-end="url(#f)"/>`;
   let s = `<defs><marker id="f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="${NOIR}"/></marker></defs>`;
   s += `<text x="80" y="110" font-family="${SANS}" font-size="40" font-weight="600" fill="${NOIR}">Architecture</text><text x="80" y="155" font-family="${MONO}" font-size="20" fill="#71717A">schéma v${k + 1} · ${a.toLowerCase()} → ${c.toLowerCase()}</text>`;
@@ -375,7 +375,7 @@ function imagePlan(k) {
     // ville isométrique en blocs
     for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) {
       const x = 600 + (i - j) * 52, y = 260 + (i + j) * 30, h = 20 + r() * 140;
-      const c = r() < 0.12 ? ORANGE : ["#E4E4E7", "#D4D4D8", "#FAFAFA"][Math.floor(r() * 3)];
+      const c = r() < 0.12 ? VERT : ["#E4E4E7", "#D4D4D8", "#FAFAFA"][Math.floor(r() * 3)];
       s += `<polygon points="${x},${y - h} ${x + 52},${y + 30 - h} ${x},${y + 60 - h} ${x - 52},${y + 30 - h}" fill="${c}" stroke="${NOIR}" stroke-width="2"/>`;
       s += `<polygon points="${x - 52},${y + 30 - h} ${x},${y + 60 - h} ${x},${y + 60} ${x - 52},${y + 30}" fill="#71717A" stroke="${NOIR}" stroke-width="2"/>`;
       s += `<polygon points="${x + 52},${y + 30 - h} ${x},${y + 60 - h} ${x},${y + 60} ${x + 52},${y + 30}" fill="#52525B" stroke="${NOIR}" stroke-width="2"/>`;
@@ -385,7 +385,7 @@ function imagePlan(k) {
   // carte d'un circuit / niveau vu de dessus
   for (let i = 0; i < 40; i++) {
     const x = Math.floor(r() * 24) * 50, y = Math.floor(r() * 18) * 50;
-    s += `<path d="M${x},${y} h${50 + r() * 200} v${r() * 150}" fill="none" stroke="${i % 7 === 0 ? ORANGE : "#52525B"}" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<path d="M${x},${y} h${50 + r() * 200} v${r() * 150}" fill="none" stroke="${i % 7 === 0 ? VERT : "#52525B"}" stroke-width="6" stroke-linecap="round"/>`;
     s += `<circle cx="${x}" cy="${y}" r="9" fill="#FAFAFA"/>`;
   }
   s += `<rect x="460" y="330" width="280" height="240" rx="14" fill="${NOIR}" stroke="#A1A1AA" stroke-width="4"/><text x="600" y="462" text-anchor="middle" font-family="${MONO}" font-size="34" fill="#FAFAFA">MCU-${k}</text>`;
@@ -396,8 +396,8 @@ function imagePlan(k) {
 async function principal() {
   console.log("Vidéos ffmpeg (lavfi)…");
   videoLavfi("v01", `mandelbrot=size=${L}x${H}:rate=${IPS}:start_scale=3:end_scale=0.3:end_pts=240`, 10);
-  videoLavfi("v02", `life=s=135x240:mold=10:r=${IPS}:ratio=0.1:death_color=#0A0A0A:life_color=#FF5A1F,scale=${L}:${H}:flags=neighbor`, 12);
-  videoLavfi("v03", `gradients=s=${L}x${H}:c0=0A0A0A:c1=FF5A1F:c2=FAFAFA:c3=52525B:n=4:speed=0.015:type=spiral:r=${IPS}`, 9);
+  videoLavfi("v02", `life=s=135x240:mold=10:r=${IPS}:ratio=0.1:death_color=#0A0A0A:life_color=#7FD1AC,scale=${L}:${H}:flags=neighbor`, 12);
+  videoLavfi("v03", `gradients=s=${L}x${H}:c0=0A0A0A:c1=7FD1AC:c2=FAFAFA:c3=52525B:n=4:speed=0.015:type=spiral:r=${IPS}`, 9);
   videoLavfi("v04", `cellauto=s=135x240:rule=110:r=${IPS}:full=0,scale=${L}:${H}:flags=neighbor,negate`, 15);
   console.log("Vidéos dessinées…");
   await videoCode();

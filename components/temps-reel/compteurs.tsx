@@ -84,7 +84,7 @@ export function recalculerCompteurs() {
   window.dispatchEvent(new Event("compteurs:recalculer"));
 }
 
-/** Pastille orange avec le nombre, texte noir (rien si 0). */
+/** Pastille verte avec le nombre, texte noir (rien si 0). */
 export function Pastille({ cle, initial, className }: { cle: keyof Compteurs; initial: number; className?: string }) {
   const n = useCompteur(cle, initial);
   if (n <= 0) return null;
@@ -101,7 +101,7 @@ export function Pastille({ cle, initial, className }: { cle: keyof Compteurs; in
   );
 }
 
-/** Point orange (« il y a du nouveau ») sur la cloche. */
+/** Point vert (« il y a du nouveau ») sur la cloche. */
 export function PointNouveau({ cle, initial }: { cle: keyof Compteurs; initial: number }) {
   const n = useCompteur(cle, initial);
   if (n <= 0) return null;

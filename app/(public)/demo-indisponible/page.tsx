@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Serrure } from "@/components/marque";
 
 export const metadata: Metadata = { title: "Démo indisponible" };
 
@@ -8,7 +8,8 @@ export const metadata: Metadata = { title: "Démo indisponible" };
 export default function PageDemoIndisponible() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center">
-      <Serrure taille={56} />
+      {/* Le logo animé (le curseur du terminal clignote) */}
+      <Image src="/marque/sezam-logo-anime.gif" alt="" width={88} height={88} unoptimized className="rounded-[22px]" />
       <h1 className="mt-6 text-[22px] font-semibold">La démo est momentanément fermée</h1>
       <p className="mt-2 text-[15px] text-gris-600">
         Le serveur n&apos;arrive pas à ouvrir le compte de démonstration. Réessaie dans quelques instants.

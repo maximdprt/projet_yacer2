@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Carte d'offre (section 5.6) : entreprise, lieu, mode, distance, date ; titre ; durée, début,
- * niveau ; « pourquoi pour toi » (pastilles à coche orange) ; nombre de candidatures ; Postuler.
+ * niveau ; « pourquoi pour toi » (pastilles à coche verte) ; nombre de candidatures ; Postuler.
  * Le score du classement n'est jamais affiché : seulement les raisons.
  */
 export function CarteOffre({
@@ -127,7 +127,7 @@ export function CarteOffre({
           <ul className="flex flex-wrap gap-1.5">
             {raisons.map((r) => (
               <li key={r} className="inline-flex items-center gap-1 rounded-full border border-border bg-gris-50 px-2.5 py-1 text-[12.5px] font-medium text-noir">
-                <Check className="size-3.5 text-accent" strokeWidth={3} aria-hidden />
+                <Check className="size-3.5 text-accent-fonce" strokeWidth={3} aria-hidden />
                 {r}
               </li>
             ))}

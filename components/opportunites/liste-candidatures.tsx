@@ -9,7 +9,7 @@ import type { StatutCandidature } from "@/lib/types";
 import type { MaCandidature } from "@/components/opportunites/types";
 import { cn } from "@/lib/utils";
 
-// Retenue = signal important (orange, texte noir) ; entretien en noir ; le reste en gris.
+// Retenue = signal important (vert, texte noir) ; entretien en noir ; le reste en gris.
 const STYLE_STATUT: Record<StatutCandidature, string> = {
   envoyee: "border border-border bg-white text-gris-600",
   vue: "border border-border bg-gris-100 text-noir",

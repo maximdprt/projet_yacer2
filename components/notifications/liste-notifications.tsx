@@ -28,7 +28,7 @@ const ICONES: Record<TypeNotification, { icone: typeof Bell; classe: string }> =
 };
 
 /**
- * Liste des notifications, en temps réel. Les non-lues gardent leur point orange pendant
+ * Liste des notifications, en temps réel. Les non-lues gardent leur point vert pendant
  * la visite ; elles sont marquées comme lues côté serveur dès l'ouverture de la page.
  */
 export function ListeNotifications({
@@ -69,7 +69,7 @@ export function ListeNotifications({
             acteur = (a as unknown as Auteur | null) ?? null;
           }
           setNotifications((liste) => (liste.some((n) => n.id === brute.id) ? liste : [{ ...brute, acteur }, ...liste]));
-          // Je suis sur la page : elle est lue tout de suite (le point orange reste affiché ici).
+          // Je suis sur la page : elle est lue tout de suite (le point vert reste affiché ici).
           void marquerNotificationsLues([brute.id]).then(() => recalculerCompteurs());
         })
         .subscribe();

@@ -18,13 +18,13 @@ export function Verifie({ className }: { className?: string }) {
 export function Etoile({ className }: { className?: string }) {
   return (
     <span title="Étoile Sezam : 1 000 recommandations" className={cn("inline-flex shrink-0", className)}>
-      <Star className="size-[15px] fill-accent text-accent" aria-hidden />
+      <Star className="size-[15px] fill-accent text-accent-fonce" aria-hidden />
       <span className="sr-only">Étoile Sezam</span>
     </span>
   );
 }
 
-/** Badge orange RECRUTEUR (texte noir sur orange). */
+/** Badge vert RECRUTEUR (texte noir sur vert). */
 export function BadgeRecruteur({ className }: { className?: string }) {
   return (
     <span className={cn("rounded-[5px] bg-accent px-1.5 py-[1px] text-[10px] font-semibold tracking-wide text-accent-foreground", className)}>
@@ -72,7 +72,7 @@ export function NomAvecBadges({
   );
 }
 
-/** Clé orange des recommandations. */
+/** Clé verte des recommandations. */
 export function CleReco({ className }: { className?: string }) {
-  return <KeyRound className={cn("size-4 text-accent", className)} aria-hidden />;
+  return <KeyRound className={cn("size-4 text-accent-fonce", className)} aria-hidden />;
 }

@@ -41,7 +41,7 @@ Vérifications : `npm run typecheck`, `npm run lint`, `npm test` (règles et cla
 2. **Lectures** dans les Server Components, **écritures** dans les Server Actions (`lib/actions/`), validées par **Zod**.
 3. **Supabase** (UE) : Postgres avec RLS sur chaque table, Auth, Realtime (messages, « écrit… », notifications, candidatures), Storage.
 4. Schéma en migrations `supabase/migrations/…_sezam_00` à `13` ; fonctions à privilèges dans un schéma `prive` non exposé.
-5. Interface : Tailwind v4, shadcn/ui, Framer Motion (gestes du plein écran), Embla (carrousels), Lucide ; noir, blanc et un seul orange.
+5. Interface : Tailwind v4, shadcn/ui, Framer Motion (gestes du plein écran), Embla (carrousels), Lucide ; noir, blanc et un seul vert (celui du logo).
 6. Téléphone : barre de 5 onglets en bas ; ordinateur : 3 colonnes (navigation 240, fil 600, profil et entreprises 320).
 7. Plein écran façon TikTok : route interceptée `/regarder/[id]`, balayages, double toucher, clavier et molette sur ordinateur.
 8. Classement des offres et des candidats : même règle en SQL (`prive.evaluer`) et en TypeScript (`lib/regles/classement.ts`), testée.

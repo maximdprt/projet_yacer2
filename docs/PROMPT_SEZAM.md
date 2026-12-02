@@ -2,7 +2,7 @@
 
 > À coller tel quel dans Claude Code (ou Cursor), à la racine du dépôt https://github.com/maximdprt/projet_yacer2.
 > Auteur : Maxim Duprat (CTO). Équipe : Corentin Ballonad (CEO), Clément Cochod (CFO).
-> Nom de l'app : **Sezam** (toujours en minuscules à l'écran : « sezam »). Pas de logo pour l'instant : le nom écrit en texte suffit, et la constante `APP_NAME` se trouve dans `lib/config.ts`.
+> Nom de l'app : **Sezam** (toujours en minuscules à l'écran : « sezam »). Logo : le chat-terminal sur fond menthe, avec le mot « SEZAM » (`public/marque/`, originaux dans `assets/`) ; la constante `APP_NAME` se trouve dans `lib/config.ts`.
 
 ---
 
@@ -15,7 +15,7 @@ Tu construis **Sezam**, un réseau social **pensé d'abord pour le téléphone**
 - les entreprises publient leurs offres (alternance, stage, CDI) et traitent les candidatures dans un espace admin ;
 - les écoles suivent leurs élèves dans leur propre espace admin.
 
-Sezam reprend les fonctionnalités des posts de LinkedIn et la lecture immersive de TikTok, avec **une interface à lui** : noire et blanche, une seule couleur d'accent orange, épurée et professionnelle.
+Sezam reprend les fonctionnalités des posts de LinkedIn et la lecture immersive de TikTok, avec **une interface à lui** : noire et blanche, une seule couleur d'accent verte (celle du logo), épurée et professionnelle.
 
 **Règle n° 1 : tout doit être visible et utilisable à chaque étape.**
 - À la fin de chaque étape :
@@ -99,30 +99,30 @@ Accès aux données : les lectures se font dans les Server Components, les écri
 ## 4. Design system
 
 - **Couleurs** : noir `#0A0A0A`, blanc `#FFFFFF`, gris `#FAFAFA`, `#F4F4F5`, `#E4E4E7`, `#A1A1AA`, `#71717A`, `#52525B`.
-- **Accent orange `#FF5A1F`**, déclaré une seule fois dans `--accent` pour pouvoir le changer partout plus tard. Il ne sert que pour :
-  - la recommandation (icône clé orange, et bouton rempli d'orange une fois cliqué) ;
+- **Accent vert `#7FD1AC`** (le vert du logo ; il remplace l'orange `#FF5A1F` depuis le 2 décembre 2026 ; vert foncé `#0F5A3E` pour les petites icônes sur fond clair), déclaré une seule fois dans `--accent` pour pouvoir le changer partout plus tard. Il ne sert que pour :
+  - la recommandation (icône clé verte, et bouton rempli de vert une fois cliqué) ;
   - les signaux importants : non-lus, pastilles, badge RECRUTEUR, coches « pourquoi cette offre » ;
   - la progression vers l'étoile Sezam ;
   - côté admin, les éléments nouveaux et ceux à valider.
 
-  **Le texte sur fond orange est toujours noir**, jamais blanc, pour rester lisible.
+  **Le texte sur fond vert est toujours noir**, jamais blanc, pour rester lisible.
 - **Polices** : Inter (400, 500, 600) pour le texte ; JetBrains Mono pour les éléments tech (liens GitHub, heures dans la messagerie, pseudo `@`).
 - **Formes** : cartes à coins de 14 à 16 px, bordure `1px #E4E4E7`, aucune ombre (sauf les panneaux flottants). Boutons principaux noirs et pleins ; boutons secondaires avec une bordure.
 - **Contrôles centrés** : les onglets sont des capsules centrées (fond `#F4F4F5`, onglet actif noir avec texte blanc), et les filtres sont des boutons centrés sous les onglets (« Tous les secteurs ▾ », « Toute la France ▾ »). Pas de rangée de pastilles qui défile.
 - **Touchés** : zones de 44 px minimum. Contraste AA. Focus visible. Le clavier fonctionne partout. Les animations sont coupées si `prefers-reduced-motion` est activé.
-- **Le nom** : « sezam » en Inter 600, avec des lettres rapprochées (`letter-spacing:-0.6px`). Aucun logo.
+- **Le nom** : le logo (chat-terminal) suivi du mot « SEZAM » en version sticker claire (`NomSezam`).
 
 ---
 
 ## 5. Écrans sur téléphone (390 px)
 
 ### 5.1 Barre de navigation du bas (fixe, 72 px)
-Cinq onglets, de gauche à droite : **Explorer** (boussole), **Opportunités** (mallette), **Accueil** (maison, au centre), **Messages** (bulle, avec une pastille orange du nombre de non-lus), **Profil** (mon avatar).
+Cinq onglets, de gauche à droite : **Explorer** (boussole), **Opportunités** (mallette), **Accueil** (maison, au centre), **Messages** (bulle, avec une pastille verte du nombre de non-lus), **Profil** (mon avatar).
 - L'onglet actif a son icône dans une capsule noire de 44 × 30 px, avec le libellé en gras.
 - Pas de bouton « + » dans cette barre.
 
 ### 5.2 Accueil (le fil)
-- **En-tête** : « sezam » à gauche ; à droite, la cloche (avec un point orange s'il y a du nouveau) et le bouton noir **« Créer »**.
+- **En-tête** : « sezam » à gauche ; à droite, la cloche (avec un point vert s'il y a du nouveau) et le bouton noir **« Créer »**.
 - **Onglets centrés** : **Découvrir** | **Abonnements**.
 - **Filtres centrés** : « Tous les secteurs ▾ » et « Toute la France ▾ ». Chacun ouvre un panneau qui monte du bas de l'écran : la liste des secteurs à cocher, et une ville avec un rayon (10, 30, 50, 100 km, ou toute la France).
 - **Post**, structuré comme sur LinkedIn :
@@ -134,9 +134,9 @@ Cinq onglets, de gauche à droite : **Explorer** (boussole), **Opportunités** (
      - ou un GIF ou un motion design.
 
      Un bouton ⤢ en haut à droite **ouvre la vue plein écran** (section 5.3). Toucher le média l'ouvre aussi.
-  4. le secteur (pastille avec un point orange) et le lien GitHub façon terminal (`owner/repo`, en monospace) ;
+  4. le secteur (pastille avec un point vert) et le lien GitHub façon terminal (`owner/repo`, en monospace) ;
   5. les compteurs : « 248 j'aime · 31 commentaires · 57 recommandations » ;
-  6. la barre d'actions : **J'aime**, **Commenter**, **Recommander** (icône clé orange), **Partager**.
+  6. la barre d'actions : **J'aime**, **Commenter**, **Recommander** (icône clé verte), **Partager**.
 - On fait défiler le fil verticalement, 10 posts à la fois, et la suite se charge en approchant de la fin.
 - **Découvrir** affiche les posts récents, filtrés selon les choix ; **Abonnements** n'affiche que les comptes suivis. L'ordre est chronologique dans les deux cas.
 
@@ -156,7 +156,7 @@ Elle s'ouvre quand on touche un média ou le bouton ⤢, depuis le fil, un profi
   - l'avatar, qui ouvre le profil, avec en dessous un petit bouton « S'abonner » si on ne suit pas encore la personne ;
   - J'aime et son compteur ;
   - Commenter et son compteur : ouvre les commentaires dans un panneau qui monte du bas, sur 70 % de l'écran, avec la vidéo qui continue au-dessus ;
-  - **Recommander** (clé orange) et son compteur ;
+  - **Recommander** (clé verte) et son compteur ;
   - Partager.
 - **En bas à gauche** :
   - `@pseudo`, avec le badge « Élève vérifié » s'il y a lieu ;
@@ -192,7 +192,7 @@ Elle s'ouvre quand on touche un média ou le bouton ⤢, depuis le fil, un profi
 - **Carte d'offre** :
   - logo et nom de l'entreprise, commune, mode (sur site, hybride ou télétravail), distance, date de publication ;
   - le titre, puis la durée, la date de début et le niveau ;
-  - **« pourquoi pour toi »** : des pastilles avec une coche orange (« Cybersécurité », « 12 km », « Alternance », « Dispo janvier ») ;
+  - **« pourquoi pour toi »** : des pastilles avec une coche verte (« Cybersécurité », « 12 km », « Alternance », « Dispo janvier ») ;
   - le nombre de candidatures, et le bouton **Postuler** (noir) ou « Candidature envoyée ».
 - **Postuler** ouvre un panneau du bas avec un récapitulatif de ce qui sera envoyé (le profil Sezam, avec le CV, le GitHub et les projets), un message facultatif de 500 caractères maximum, et le bouton « Envoyer ma candidature ».
 - **Candidatures** : la liste des candidatures avec leur statut (Envoyée, Vue, En discussion, Entretien, Retenue, Non retenue), mis à jour en temps réel.
@@ -200,8 +200,8 @@ Elle s'ouvre quand on touche un média ou le bouton ⤢, depuis le fil, un profi
 
 ### 5.7 Messages (style pro et tech)
 - **Liste** :
-  - recherche, puis onglets centrés : Tout | Recruteurs (avec une pastille orange) | Non lus ;
-  - chaque ligne a un avatar (carré pour une entreprise, rond pour une personne), un point noir quand la personne est en ligne, le nom, le badge orange **RECRUTEUR** s'il y a lieu, l'heure en monospace, un aperçu sur une ligne et un point orange quand c'est non lu.
+  - recherche, puis onglets centrés : Tout | Recruteurs (avec une pastille verte) | Non lus ;
+  - chaque ligne a un avatar (carré pour une entreprise, rond pour une personne), un point noir quand la personne est en ligne, le nom, le badge vert **RECRUTEUR** s'il y a lieu, l'heure en monospace, un aperçu sur une ligne et un point vert quand c'est non lu.
 - **Conversation** :
   - en-tête avec un bouton retour, l'avatar, le nom, puis « Recruteur · Entreprise · en ligne » ;
   - bulles : celles des autres avec une bordure grise, les miennes noires avec du texte blanc ;
@@ -218,8 +218,8 @@ Elle s'ouvre quand on touche un média ou le bouton ⤢, depuis le fil, un profi
 - avatar de 84 px, nom, puis **une phrase d'accroche** ;
 - la ligne « titre · école · **Élève vérifié** » ;
 - la ligne « Ville (département) · mobile 50 km · cherche une alternance, sept. 2027 » ;
-- compteurs : abonnés, abonnements, **recommandations** (avec la clé orange) ;
-- **la barre de progression orange vers 1 000 recommandations**, avec « Étoile Sezam à 1 000 recommandations ». À 1 000, une **étoile** apparaît à côté du nom, partout dans l'app ;
+- compteurs : abonnés, abonnements, **recommandations** (avec la clé verte) ;
+- **la barre de progression verte vers 1 000 recommandations**, avec « Étoile Sezam à 1 000 recommandations ». À 1 000, une **étoile** apparaît à côté du nom, partout dans l'app ;
 - les boutons « Modifier le profil » (noir) et « Partager le profil » ;
 - les liens GitHub (`pseudo`, en monospace), CV et Portfolio ;
 - **onglets** :
@@ -244,7 +244,7 @@ Elle s'ouvre quand on touche un média ou le bouton ⤢, depuis le fil, un profi
 ### 5.9 Notifications
 Elles s'ouvrent par la cloche, sur une page avec des onglets centrés : Tout | Recommandations | Candidatures.
 - **Événements notifiés** : J'aime, commentaire, réponse, nouvel abonné, recommandation, message, changement de statut d'une candidature, nouveau post d'un compte dont on a activé la cloche, élève vérifié par l'école, alternance validée.
-- Tout s'affiche en temps réel, avec la pastille orange.
+- Tout s'affiche en temps réel, avec la pastille verte.
 
 ---
 
@@ -303,12 +303,12 @@ Mise en page : barre du haut (« sezam | Espace entreprise » et l'identité du 
   - la durée, la date de début, le niveau, la description et les technologies.
 - **Candidatures** :
   - un sélecteur d'offre ;
-  - 4 chiffres : Nouvelles, Contactées, Entretiens, Retenues (ce dernier en orange sur fond noir) ;
+  - 4 chiffres : Nouvelles, Contactées, Entretiens, Retenues (ce dernier en vert sur fond noir) ;
   - un tableau trié par « **les plus adaptées** » (section 6), avec la mention « Ordre calculé avec des règles publiques. C'est vous qui décidez. ». Chaque ligne contient :
     - le candidat (avatar, nom, école, ville) ;
     - « Pourquoi en tête » (les pastilles) ;
-    - les recommandations (avec la clé orange) ;
-    - le statut (Nouvelle avec une bordure orange, Contactée, Entretien, Retenue, Non retenue) ;
+    - les recommandations (avec la clé verte) ;
+    - le statut (Nouvelle avec une bordure verte, Contactée, Entretien, Retenue, Non retenue) ;
     - les actions Profil et Message.
   - **Un panneau à droite pour le candidat sélectionné** : accroche, recommandations, projets, distance, GitHub, CV, le message joint, puis les boutons « Proposer un entretien » (qui crée un message et passe le statut à Entretien) et « Refuser ».
   - Le candidat est prévenu de chaque changement de statut.
@@ -317,13 +317,13 @@ Mise en page : barre du haut (« sezam | Espace entreprise » et l'identité du 
 - **Recruteurs** : un admin de l'entreprise invite d'autres recruteurs par leur e-mail.
 
 ### 7.2 Espace école (`/ecole`)
-- **Menu** : Tableau de bord, Élèves, **À valider** (avec une pastille orange), Inviter des élèves, Page de l'école.
+- **Menu** : Tableau de bord, Élèves, **À valider** (avec une pastille verte), Inviter des élèves, Page de l'école.
 - **Tableau de bord** : le nom de la promo, un filtre par formation, un bouton « Exporter » (CSV), et 5 chiffres :
   - élèves vérifiés sur le nombre d'inscrits ;
   - recommandations reçues, avec la progression du mois ;
   - **messages de recruteurs** reçus par les élèves (le nombre seulement, jamais le contenu) ;
   - candidatures envoyées et entretiens ;
-  - **alternances trouvées** et taux de placement (sur fond noir, chiffre en orange).
+  - **alternances trouvées** et taux de placement (sur fond noir, chiffre en vert).
 - **Tableau des élèves** : filtres Tous, En recherche, Alternance trouvée, À accompagner. Chaque ligne affiche l'élève (secteur, ville), ses recommandations, ses messages de recruteurs, ses candidatures et son statut (Alternance avec preuve validée, Alternance sans preuve, Entretien en cours, En recherche, À accompagner).
 - **À valider** :
   - **Preuves d'alternance** : l'élève déclare son alternance (entreprise, date, PDF facultatif), et l'école clique sur « Valider » ou « Refuser ». Une alternance déclarée sans preuve s'affiche comme « non vérifiée ».
@@ -338,7 +338,7 @@ Mise en page : barre du haut (« sezam | Espace entreprise » et l'identité du 
 C'est la même app, dans une mise en page propre à 3 colonnes :
 - **À gauche (240 px)** : le nom « sezam », puis la navigation verticale (Accueil, Explorer, Opportunités, Messages, Notifications, Profil), et le bouton noir « Créer un post ».
 - **Au centre (600 px maximum)** : le fil, avec les mêmes onglets et filtres centrés.
-- **À droite (320 px)** : une carte de mon profil (recommandations et barre de progression orange, recruteurs intéressés, vues du profil), « Entreprises qui recrutent » et « À découvrir ».
+- **À droite (320 px)** : une carte de mon profil (recommandations et barre de progression verte, recruteurs intéressés, vues du profil), « Entreprises qui recrutent » et « À découvrir ».
 
 Les messages s'ouvrent dans une page en deux volets (la liste et la conversation). La vue plein écran devient une fenêtre au centre (section 5.3).
 
@@ -466,7 +466,7 @@ Après chaque migration, lance `get_advisors` (sécurité) et corrige chaque ale
 | 4 | **Vue plein écran façon TikTok** (section 5.3) : balayages vertical et horizontal, lecture automatique, double toucher, colonne d'actions, commentaires dans un panneau du bas, fermeture par balayage, adresse `/regarder/…`, version ordinateur avec le clavier | Test Playwright en tactile simulé : balayer vers le haut passe au post suivant, balayer à droite fait défiler les images, le double toucher ajoute un J'aime, balayer vers le bas ferme la vue et revient au même endroit du fil |
 | 5 | J'aime, commentaires et réponses, partage, abonnements et cloche | Les compteurs bougent partout, dans le fil comme dans la vue plein écran |
 | 6 | Profil complet (section 5.8), modification, commune avec geo.api.gouv.fr, onglets Projets, GitHub, Expériences et Recos | Le profil de Léa ressemble au prototype ; ses dépôts GitHub s'affichent |
-| 7 | Recommandations : règles d'activité, secteur, compteur, barre de progression orange, étoile à 1 000, anti-abus | Je recommande Léa depuis un post ; le compteur et la barre bougent ; le profil à plus de 1 000 affiche l'étoile |
+| 7 | Recommandations : règles d'activité, secteur, compteur, barre de progression verte, étoile à 1 000, anti-abus | Je recommande Léa depuis un post ; le compteur et la barre bougent ; le profil à plus de 1 000 affiche l'étoile |
 | 8 | Messagerie temps réel (section 5.7) : présence, « écrit… », « vu », cartes partagées, blocage | Deux navigateurs discutent en direct ; le badge RECRUTEUR s'affiche |
 | 9 | Notifications en temps réel | Une recommandation fait apparaître la pastille sans recharger la page |
 | 10 | Explorer (recherche, secteurs, talents proches, entreprises) | Les tuiles de secteur ouvrent la liste filtrée, puis la vue plein écran |
@@ -480,7 +480,6 @@ Après chaque migration, lance `get_advisors` (sécurité) et corrige chaque ale
 
 ## 13. Hors V1 (à ne pas construire)
 
-- Logo (on garde le nom en texte).
 - IA de toute sorte.
 - Paiement et abonnements payants.
 - Stories et lives.

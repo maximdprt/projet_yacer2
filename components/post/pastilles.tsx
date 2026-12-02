@@ -2,7 +2,7 @@ import { FolderGit2 } from "lucide-react";
 import { depotGithub } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** Secteur du post : pastille avec un point orange. */
+/** Secteur du post : pastille avec un point vert. */
 export function PastilleSecteur({ nom, sombre = false, className }: { nom: string; sombre?: boolean; className?: string }) {
   return (
     <span

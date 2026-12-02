@@ -50,7 +50,7 @@ export function ActionsProfil({
               recommande ? "border-accent bg-accent text-accent-foreground" : "border-border bg-white hover:border-noir",
             )}
           >
-            <KeyRound className={cn("size-4", recommande ? "text-accent-foreground" : "text-accent")} aria-hidden />
+            <KeyRound className={cn("size-4", recommande ? "text-accent-foreground" : "text-accent-fonce")} aria-hidden />
             {recommande ? "Recommandé" : "Recommander"}
           </button>
         )}

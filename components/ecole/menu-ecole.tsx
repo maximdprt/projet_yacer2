@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Menu de l'espace école : colonne de 220 px sur ordinateur, rangée qui défile sous la
- * barre du haut sur téléphone. « À valider » porte une pastille orange (éléments à traiter).
+ * barre du haut sur téléphone. « À valider » porte une pastille verte (éléments à traiter).
  */
 export function MenuEcole({ aValider }: { aValider: number }) {
   const chemin = usePathname();

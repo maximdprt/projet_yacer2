@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { LIBELLE_STATUT_ELEVE, type StatutEleve } from "@/lib/ecole";
 
-/** Une carte chiffrée du tableau de bord. « fort » = fond noir avec le chiffre en orange. */
+/** Une carte chiffrée du tableau de bord. « fort » = fond noir avec le chiffre en vert. */
 export function CarteChiffre({
   titre,
   valeur,
@@ -22,7 +22,7 @@ export function CarteChiffre({
   );
 }
 
-/** Statut d'un élève dans le tableau (sans orange : l'orange est réservé à ce qui est à valider). */
+/** Statut d'un élève dans le tableau (sans vert : le vert est réservé à ce qui est à valider). */
 export function StatutEleveBadge({ statut, entreprise }: { statut: StatutEleve; entreprise?: string | null }) {
   const styles: Record<StatutEleve, string> = {
     alternance_validee: "bg-noir text-white",

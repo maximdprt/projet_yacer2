@@ -4,13 +4,16 @@
 
 /*
  * Design system de Sezam (cadrage, section 4).
- * Noir et blanc, une seule couleur d'accent orange déclarée UNE fois dans --accent.
- * Le texte posé sur l'orange est toujours noir (--accent-foreground).
+ * Noir et blanc, une seule couleur d'accent : le vert menthe du logo, déclaré UNE fois dans --accent.
+ * Le texte posé sur le vert est toujours noir (--accent-foreground). Sur fond clair, les petites
+ * icônes (coche, clé, étoile) prennent le vert foncé du contour du logo (--accent-fonce), plus lisible.
  * Pas de mode sombre en V1 (sauf la vue plein écran, noire par nature).
  */
 :root {
-  --accent: #ff5a1f;              /* ← le seul orange de l'app : à changer ici pour changer partout */
+  --accent: #7fd1ac;              /* ← le vert du logo : à changer ici pour changer partout */
   --accent-foreground: #0a0a0a;
+  --accent-fonce: #0f5a3e;        /* vert foncé du contour du logo */
+  --menthe: #b8f0d6;              /* fond menthe du logo */
 
   --noir: #0a0a0a;
   --gris-50: #fafafa;
@@ -55,6 +58,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-fonce: var(--accent-fonce);
+  --color-menthe: var(--menthe);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -102,12 +107,6 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-}
-
-/* Le nom « sezam » : Inter 600, lettres rapprochées, aucun logo. */
-.nom-sezam {
-  font-weight: 600;
-  letter-spacing: -0.6px;
 }
 
 /* Barres de défilement discrètes pour les rangées horizontales (talents proches…) */

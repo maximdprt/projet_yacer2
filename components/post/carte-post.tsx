@@ -168,8 +168,8 @@ export function CartePost({
           actif={recommande}
           desactive={estMoi}
           libelle="Recommander"
-          orange
-          icone={<KeyRound className={cn("size-[19px]", recommande ? "text-accent-foreground" : "text-accent")} aria-hidden />}
+          vert
+          icone={<KeyRound className={cn("size-[19px]", recommande ? "text-accent-foreground" : "text-accent-fonce")} aria-hidden />}
         />
         <BoutonAction onClick={() => partagerLien(`/regarder/${post.id}`, `Projet de ${a.prenom}`)} libelle="Partager" icone={<Send className="size-[18px]" aria-hidden />} />
       </div>
@@ -198,14 +198,14 @@ function BoutonAction({
   libelle,
   icone,
   actif = false,
-  orange = false,
+  vert = false,
   desactive = false,
 }: {
   onClick: () => void;
   libelle: string;
   icone: React.ReactNode;
   actif?: boolean;
-  orange?: boolean;
+  vert?: boolean;
   desactive?: boolean;
 }) {
   return (
@@ -218,8 +218,8 @@ function BoutonAction({
         // Téléphone : icône au-dessus du libellé (comme LinkedIn) ; ordinateur : sur une ligne.
         "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11.5px] font-medium text-gris-600 transition-colors hover:bg-gris-50 disabled:opacity-40 sm:min-h-11 sm:flex-row sm:gap-1.5 sm:text-[12.5px]",
         "[&_svg]:shrink-0",
-        actif && !orange && "text-noir",
-        actif && orange && "bg-accent text-accent-foreground hover:bg-accent/85 sm:rounded-full",
+        actif && !vert && "text-noir",
+        actif && vert && "bg-accent text-accent-foreground hover:bg-accent/85 sm:rounded-full",
       )}
     >
       {icone}
