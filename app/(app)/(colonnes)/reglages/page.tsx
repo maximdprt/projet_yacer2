@@ -14,9 +14,8 @@ export const metadata: Metadata = { title: "Réglages" };
 
 /** Réglages : compte de démo, lecture, confidentialité, mes données (export, suppression), pages légales. */
 export default async function PageReglages() {
-  const moi = await exigerMoi();
   const supabase = await creerClientServeur();
-  const { data: u } = await supabase.auth.getUser();
+  const [moi, { data: u }] = await Promise.all([exigerMoi(), supabase.auth.getUser()]);
 
   return (
     <>

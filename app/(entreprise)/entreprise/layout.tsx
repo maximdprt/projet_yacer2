@@ -16,8 +16,7 @@ export const metadata: Metadata = { title: { default: "Espace entreprise", templ
  * Réservé aux recruteurs (membres rattachés à une page entreprise).
  */
 export default async function GabaritEntreprise({ children }: { children: React.ReactNode }) {
-  const moi = await exigerMoi();
-  const espace = await getEspaceEntreprise();
+  const [moi, espace] = await Promise.all([exigerMoi(), getEspaceEntreprise()]);
 
   if (!espace) {
     return (

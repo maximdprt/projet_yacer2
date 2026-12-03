@@ -26,10 +26,12 @@ export async function generateMetadata({ params }: Parametres): Promise<Metadata
 export default async function PageEntreprise({ params }: Parametres) {
   const { slug } = await params;
   const supabase = await creerClientServeur();
-  const { data } = await supabase.from("entreprises").select("id, slug, nom, logo_url, description, site, secteurs, villes, demo").eq("slug", slug).maybeSingle();
+  const [{ data }, moi] = await Promise.all([
+    supabase.from("entreprises").select("id, slug, nom, logo_url, description, site, secteurs, villes, demo").eq("slug", slug).maybeSingle(),
+    getMoi(),
+  ]);
   if (!data) notFound();
   const e = data as Entreprise;
-  const moi = await getMoi();
 
   const [offres, recruteurs, noms] = await Promise.all([
     supabase.from("offres").select(SELECT_OFFRE).eq("entreprise_id", e.id).eq("statut", "ouverte").order("created_at", { ascending: false }),

@@ -30,10 +30,12 @@ export async function proxy(request: NextRequest) {
   });
 
   const chemin = request.nextUrl.pathname;
-  let { data } = await supabase.auth.getUser();
+  // getClaims() vérifie le jeton sur place (clés publiques en cache) : pas d'aller-retour vers Supabase Auth à chaque page.
+  const { data } = await supabase.auth.getClaims();
+  const connecte = !!data?.claims;
 
   if (!CONNEXION_ACTIVE) {
-    if (!data.user) {
+    if (!connecte) {
       const motDePasse = process.env.DEMO_MOT_DE_PASSE;
       const resultat = motDePasse
         ? await supabase.auth.signInWithPassword({ email: COMPTES_DEMO.etudiant.email, password: motDePasse })
@@ -43,7 +45,6 @@ export async function proxy(request: NextRequest) {
         if (chemin === "/demo-indisponible") return reponse;
         return NextResponse.redirect(new URL("/demo-indisponible", request.url));
       }
-      data = { user: resultat.data.user };
     }
     if (PAGES_CONNEXION.includes(chemin)) {
       return redirigerAvecCookies(request, reponse, "/accueil");
@@ -52,13 +53,13 @@ export async function proxy(request: NextRequest) {
   }
 
   const publique = PAGES_PUBLIQUES.some((p) => chemin === p || (p !== "/" && chemin.startsWith(p + "/")));
-  if (!data.user && !publique) {
+  if (!connecte && !publique) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = `?suite=${encodeURIComponent(chemin + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
-  if (data.user && (chemin === "/" || chemin === "/connexion" || chemin === "/inscription")) {
+  if (connecte && (chemin === "/" || chemin === "/connexion" || chemin === "/inscription")) {
     return redirigerAvecCookies(request, reponse, "/accueil");
   }
   return reponse;

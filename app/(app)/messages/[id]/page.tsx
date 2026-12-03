@@ -17,10 +17,12 @@ type OffreCourte = { id: string; titre: string; type: string; commune_nom: strin
 export default async function PageConversation({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const moi = await exigerMoi();
   const supabase = await creerClientServeur();
 
-  const { data: conv } = await supabase.from("conversations_liste").select("*").eq("conversation_id", id).maybeSingle();
+  const [moi, { data: conv }] = await Promise.all([
+    exigerMoi(),
+    supabase.from("conversations_liste").select("*").eq("conversation_id", id).maybeSingle(),
+  ]);
   if (!conv) notFound();
   const ligne = conv as LigneConversation;
 
@@ -36,13 +38,15 @@ export default async function PageConversation({ params }: { params: Promise<{ i
   ]);
 
   const liste = ((messages.data as Message[] | null) ?? []).reverse();
-  const cartes = await chargerCartes(supabase, liste);
 
   // Offres à joindre : celles de mon entreprise, puis celles que j'ai enregistrées, puis les plus récentes.
   const idsEnregistres = (enregistrees.data ?? []).map((e) => e.offre_id as string);
-  const { data: offresEnregistrees } = idsEnregistres.length
-    ? await supabase.from("offres").select("id, titre, type, commune_nom, entreprises(nom)").in("id", idsEnregistres)
-    : { data: [] };
+  const [cartes, { data: offresEnregistrees }] = await Promise.all([
+    chargerCartes(supabase, liste),
+    idsEnregistres.length
+      ? supabase.from("offres").select("id, titre, type, commune_nom, entreprises(nom)").in("id", idsEnregistres)
+      : Promise.resolve({ data: [] }),
+  ]);
   const vues = new Set<string>();
   const offres: ElementJoignable[] = [
     ...((maBoite.data ?? []) as unknown as OffreCourte[]),

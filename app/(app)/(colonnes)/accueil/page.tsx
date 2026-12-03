@@ -15,15 +15,17 @@ export const metadata: Metadata = { title: "Accueil" };
 
 /** Accueil : le fil (section 5.2). Découvrir = posts récents filtrés ; Abonnements = comptes suivis. */
 export default async function PageAccueil({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const moi = await exigerMoi();
   const params = await searchParams;
   const f = lireFiltresFil(params);
   const supabase = await creerClientServeur();
-  const [{ data }, secteurs, nomsSecteurs, notifs] = await Promise.all([
+  // Le fil n'attend pas le profil : tout part en même temps (seul le compteur a besoin de mon id).
+  const moiPromesse = exigerMoi();
+  const [moi, { data }, secteurs, nomsSecteurs, notifs] = await Promise.all([
+    moiPromesse,
     supabase.rpc("fil", { onglet: f.onglet, secteurs: f.secteurs, lat: f.lat, lng: f.lng, rayon_km: f.rayon, limite: 10, curseur: null }),
     getSecteurs(),
     getNomsSecteurs(),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("profil_id", moi.id).eq("lu", false),
+    moiPromesse.then((m) => supabase.from("notifications").select("id", { count: "exact", head: true }).eq("profil_id", m.id).eq("lu", false)),
   ]);
 
   // Paramètres conservés dans l'adresse des onglets et de la vue plein écran.

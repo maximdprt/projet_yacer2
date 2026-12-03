@@ -46,13 +46,10 @@ export default async function PageCandidatures({ searchParams }: { searchParams:
   if (!espace) return null;
   const params = await searchParams;
   const supabase = await creerClientServeur();
-  const noms = await getNomsSecteurs();
-
-  const { data: offresData } = await supabase
-    .from("offres")
-    .select("id, titre, statut, secteur, created_at")
-    .eq("entreprise_id", espace.entreprise.id)
-    .order("created_at", { ascending: false });
+  const [noms, { data: offresData }] = await Promise.all([
+    getNomsSecteurs(),
+    supabase.from("offres").select("id, titre, statut, secteur, created_at").eq("entreprise_id", espace.entreprise.id).order("created_at", { ascending: false }),
+  ]);
   const offres = (offresData as { id: string; titre: string; statut: string; secteur: string | null }[]) ?? [];
 
   if (!offres.length) {

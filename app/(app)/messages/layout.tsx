@@ -6,9 +6,8 @@ import { chargerConversations } from "@/components/messagerie/donnees";
 
 /** Messagerie : la liste des conversations (lue ici une fois, puis tenue à jour en temps réel). */
 export default async function GabaritMessages({ children }: { children: React.ReactNode }) {
-  const moi = await exigerMoi();
   const supabase = await creerClientServeur();
-  const conversations = await chargerConversations(supabase);
+  const [moi, conversations] = await Promise.all([exigerMoi(), chargerConversations(supabase)]);
   return (
     <CadreMessagerie
       liste={

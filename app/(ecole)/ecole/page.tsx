@@ -12,16 +12,15 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 
 /** Tableau de bord de l'école : la promo, un filtre par formation, l'export CSV et 5 chiffres. */
 export default async function TableauDeBordEcole({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const espace = await getEspaceEcole();
+  const [espace, params, nomsSecteurs] = await Promise.all([getEspaceEcole(), searchParams, getNomsSecteurs()]);
   if (!espace) return null; // le gabarit affiche déjà le message d'accès
   const { ecole } = espace;
-  const formation = lireFormation(ecole, (await searchParams).formation);
+  const formation = lireFormation(ecole, params.formation);
 
   const supabase = await creerClientServeur();
-  const [stats, aAccompagner, nomsSecteurs] = await Promise.all([
+  const [stats, aAccompagner] = await Promise.all([
     supabase.rpc("stats_ecole", { p_ecole: ecole.id, p_formation: formation }),
     supabase.rpc("eleves_ecole", { p_ecole: ecole.id, filtre: "a_accompagner", p_formation: formation }),
-    getNomsSecteurs(),
   ]);
   const s: StatsEcole = (stats.data as StatsEcole[] | null)?.[0] ?? {
     inscrits: 0, verifies: 0, recos: 0, recos_mois: 0, msg_recruteurs: 0,

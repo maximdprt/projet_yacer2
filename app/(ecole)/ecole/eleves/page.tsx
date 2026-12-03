@@ -13,18 +13,14 @@ export const metadata: Metadata = { title: "Élèves" };
 
 /** Tableau des élèves : filtres Tous, En recherche, Alternance trouvée, À accompagner. */
 export default async function ElevesEcole({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const espace = await getEspaceEcole();
+  const [espace, params, nomsSecteurs] = await Promise.all([getEspaceEcole(), searchParams, getNomsSecteurs()]);
   if (!espace) return null;
   const { ecole } = espace;
-  const params = await searchParams;
   const filtre = lireFiltreEleves(params.filtre);
   const formation = lireFormation(ecole, params.formation);
 
   const supabase = await creerClientServeur();
-  const [{ data }, nomsSecteurs] = await Promise.all([
-    supabase.rpc("eleves_ecole", { p_ecole: ecole.id, filtre, p_formation: formation }),
-    getNomsSecteurs(),
-  ]);
+  const { data } = await supabase.rpc("eleves_ecole", { p_ecole: ecole.id, filtre, p_formation: formation });
   const eleves = (data as EleveEcole[] | null) ?? [];
 
   const lien = (valeur: string) => {

@@ -10,9 +10,8 @@ export const metadata: Metadata = { title: "Page entreprise" };
 
 /** Page entreprise : ce que tout le monde voit sur /e/[slug] (avec les offres et les posts). */
 export default async function PagePageEntreprise() {
-  const espace = await getEspaceEntreprise();
+  const [espace, secteurs] = await Promise.all([getEspaceEntreprise(), getSecteurs()]);
   if (!espace) return null;
-  const secteurs = await getSecteurs();
   return (
     <>
       <TitreEspace

@@ -25,7 +25,6 @@ type Recherche = Record<string, string | string[] | undefined>;
  * jamais de score affiché), « Toutes », « Candidatures » (statuts en temps réel) et les offres enregistrées.
  */
 export default async function PageOpportunites({ searchParams }: { searchParams: Promise<Recherche> }) {
-  const moi = await exigerMoi();
   const p = await searchParams;
   const texte = (cle: string) => (typeof p[cle] === "string" ? (p[cle] as string) : "");
   const onglet: Onglet = (["toutes", "candidatures", "enregistrees"] as const).find((o) => o === texte("onglet")) ?? "pour-moi";
@@ -37,7 +36,7 @@ export default async function PageOpportunites({ searchParams }: { searchParams:
   const avecLieu = lat !== null && lng !== null && rayon !== null && [lat, lng, rayon].every((n) => !Number.isNaN(n));
 
   const supabase = await creerClientServeur();
-  const [secteurs, nomsSecteurs] = await Promise.all([getSecteurs(), getNomsSecteurs()]);
+  const [moi, secteurs, nomsSecteurs] = await Promise.all([exigerMoi(), getSecteurs(), getNomsSecteurs()]);
 
   // Adresse d'un onglet en gardant les filtres.
   const lien = (o: Onglet) => {

@@ -46,7 +46,6 @@ function motsRecherche(q: string): string[] {
  * les 8 secteurs (liste filtrée puis vue plein écran), les talents près de toi et les entreprises qui recrutent.
  */
 export default async function PageExplorer({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const moi = await exigerMoi();
   const p = await searchParams;
   const texte = (cle: string) => (typeof p[cle] === "string" ? (p[cle] as string).trim() : "");
   const q = texte("q").slice(0, 80);
@@ -54,7 +53,7 @@ export default async function PageExplorer({ searchParams }: { searchParams: Pro
   const onglet: Onglet | null = q && !ongletChoisi ? "talents" : ongletChoisi;
   const secteur = texte("secteur") || null;
   const supabase = await creerClientServeur();
-  const [secteurs, nomsSecteurs] = await Promise.all([getSecteurs(), getNomsSecteurs()]);
+  const [moi, secteurs, nomsSecteurs] = await Promise.all([exigerMoi(), getSecteurs(), getNomsSecteurs()]);
 
   const lienOnglet = (o: Onglet) => `/explorer?${new URLSearchParams({ onglet: o, ...(q ? { q } : {}) })}`;
 

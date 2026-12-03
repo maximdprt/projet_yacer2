@@ -30,10 +30,9 @@ export async function generateMetadata({ params }: Parametres): Promise<Metadata
 export default async function PageProfil({ params, searchParams }: Parametres) {
   const [{ pseudo }, { onglet = "projets" }] = await Promise.all([params, searchParams]);
   const supabase = await creerClientServeur();
-  const { data } = await supabase.from("profils").select(COLONNES_PROFIL).eq("pseudo", pseudo).maybeSingle();
+  const [{ data }, moi] = await Promise.all([supabase.from("profils").select(COLONNES_PROFIL).eq("pseudo", pseudo).maybeSingle(), getMoi()]);
   if (!data) notFound();
   const p = data as unknown as Profil;
-  const moi = await getMoi();
   const estMoi = moi?.id === p.id;
 
   const [ecole, entreprise, nbAbonnes, nbAbonnements, abonnement, maReco, blocage, posts, experiences, recos, noms] = await Promise.all([
